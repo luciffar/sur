@@ -1,3 +1,44 @@
+<!--
+版本 v6
+原本問題：說明視窗被包在結算視窗裡面，爸爸隱藏所以小孩出不來，H 和問號按鈕都沒反應
+改成什麼：把說明視窗搬出來變成同層獨立視窗，H 在主選單/玩遊戲/暫停都能開關說明
+怎麼測才算通過：主選單按 H 跳說明、玩遊戲按 H 跳說明、按問號跳說明、關說明回到原本狀態、F12無紅字
+交接重點：說明視窗一定要跟主選單/暫停/結算同層，不能包在任何一個視窗裡面
+犯過的錯誤：2026-12-14 v4 - 說明視窗插錯位置被包進結算視窗，導致永遠打不開。教訓：插新視窗要數清楚 div 有沒有關好
+犯過的錯誤：2026-12-14 v2 - 穿透邏輯要有 hit 清單，不然同一顆飛彈會在同一隻怪重複扣血
+-->
+<!--
+版本 v5
+原本問題：Boss 血不夠耐打、Boss 現身後找不到王在哪邊
+改成什麼：Boss 血 3900 -> 10000、Boss 在畫面外時顯示邊緣指引箭頭 + 距離
+怎麼測才算通過：5:00 Boss 血條明顯更耐打、Boss 在畫面外有箭頭指方向、靠近 Boss 箭頭消失、打死 Boss 箭頭消失、F12無紅字
+交接重點：Boss 血 10000 是使用者直接指定，不是 x2。指引箭頭只在 Boss 活著且在畫面外才顯示
+犯過的錯誤：2026-12-14 v2 - 穿透邏輯要有 hit 清單，不然同一顆飛彈會在同一隻怪重複扣血
+-->
+<!--
+版本 v4
+原本問題：沒有衝刺、沒有說明、看不到版本號
+改成什麼：空白鍵衝刺、右下角 H 說明按鈕 + 說明視窗寫按鍵配置、右上角顯示 v4
+怎麼測才算通過：空白鍵衝刺 180px、冷卻 2 秒、按 H 或右下角按鈕開說明、說明開著遊戲暫停、右上角看到 v4、F12無紅字
+交接重點：衝刺這版不無敵，只加速。說明打開時狀態切到 help，關掉回到 playing
+犯過的錯誤：2026-12-14 v2 - 穿透邏輯要有 hit 清單，不然同一顆飛彈會在同一隻怪重複扣血
+-->
+<!--
+版本 v3
+原本問題：玩遊戲時按右鍵會跳出瀏覽器選單，打斷操作
+改成什麼：整頁禁止右鍵選單，右鍵按下不會跳出視窗
+怎麼測才算通過：在遊戲畫面按右鍵完全沒選單、左鍵/WASD/搖桿操作都正常、F12無紅字
+交接重點：右鍵鎖住是為了遊戲操作不被打斷，不是鎖 F12
+犯過的錯誤：2026-12-14 v2 - 穿透邏輯要有 hit 清單，不然同一顆飛彈會在同一隻怪重複扣血
+-->
+<!--
+版本 v2
+原本問題：試玩版不夠爽，射速慢、開局只有一種武器、清怪節奏慢
+改成什麼：射速加快約30%、開局雙武器、飛彈穿透、寶珠變大、閃電連鎖變多、擊退變強、粒子變多、磁吸變大、怪變多、升級變快、怪潮變頻繁、Boss血量x1.5
+怎麼測才算通過：開局就有飛彈+寶珠、10秒內升等、飛彈穿2隻怪、打怪擊退明顯、5:00 Boss血條更耐打、F12無紅字
+交接重點：試玩版目標是爽，不是虐玩家。Boss血 3900 = 2600 x 1.5
+犯過的錯誤：2026-12-14 v2 - 第一次在這個專案加穿透邏輯，教訓：飛彈要有 hit 清單記錄已打過的怪，不然同一顆飛彈會在同一隻怪身上重複扣血
+-->
 <!doctype html>
 <html lang="zh-Hant">
 <head>
@@ -140,6 +181,13 @@
   .stat { background: rgba(255,255,255,.05); border: 1px solid rgba(150,230,180,.18); border-radius: 12px; padding: 12px 4px; }
   .stat .v { font-size: 26px; font-weight: 900; color: #c8f5d2; font-variant-numeric: tabular-nums; }
   .stat .k { font-size: 12px; color: #a8d8b8; margin-top: 2px; }
+  /* 版本號 */
+  #ver { position: absolute; top: 2px; right: 8px; font-size: 11px; color: rgba(220,245,225,.7); pointer-events: none; z-index: 5; }
+  /* 說明按鈕 */
+  #btnHelp { position: absolute; right: 12px; bottom: 48px; pointer-events: auto; }
+  /* 說明內容 */
+  #helpList { text-align: left; font-size: 14px; line-height: 2; color: #dcefe0; }
+  #helpList kbd { margin-right: 6px; }
 </style>
 </head>
 <body>
@@ -168,6 +216,8 @@
       <div id="bosstrack"><div id="bossfill"></div></div>
     </div>
     <div id="weapons"></div>
+    <div id="ver">v6</div>
+    <button class="iconbtn" id="btnHelp" aria-label="說明">❓</button>
     <div id="hint">WASD / 方向鍵移動 · P 暫停</div>
   </div>
 
@@ -181,7 +231,7 @@
         <div class="rule"><span class="big">🌳</span>5:00 Boss 現身<br>擊敗即通關</div>
       </div>
       <button class="bigbtn" id="btnStart">開始冒險</button>
-      <div class="keys">電腦：<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向鍵移動，<kbd>P</kbd> 暫停<br>手機：手指按住拖曳，虛擬搖桿移動</div>
+      <div class="keys">電腦：<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向鍵移動，<kbd>P</kbd> 暫停，<kbd>H</kbd> 看說明<br>手機：手指按住拖曳，虛擬搖桿移動</div>
     </div>
   </div>
 
@@ -212,6 +262,23 @@
         <div class="stat"><div class="v" id="stLevel">1</div><div class="k">到達等級</div></div>
       </div>
       <button class="bigbtn" id="btnAgain">再來一局</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="help">
+    <div class="card">
+      <h2 id="levelTitle">❓ 按鍵說明</h2>
+      <div id="helpList">
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向鍵：移動</div>
+        <div><kbd>空白鍵</kbd>：衝刺</div>
+        <div><kbd>P</kbd> / <kbd>Esc</kbd>：暫停</div>
+        <div><kbd>M</kbd>：靜音</div>
+        <div><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>：升級時選強化</div>
+        <div><kbd>H</kbd>：開 / 關說明</div>
+        <div>右鍵：已鎖住，不會跳出選單</div>
+        <div>手機：手指按住拖曳，虛擬搖桿移動</div>
+      </div>
+      <div class="keys"><button class="bigbtn" id="btnHelpClose">關閉說明</button></div>
     </div>
   </div>
 </div>
@@ -326,10 +393,10 @@ function newGame() {
   return {
     state: "menu", time: 0, kills: 0, shake: 0, flashRed: 0,
     player: {
-      x: 0, y: 0, r: 16, hp: 100, maxHp: 100, speed: 215, level: 1, xp: 0, xpNext: 6,
-      pickup: 90, atkMul: 1, face: 1, walkPhase: 0, moving: false, hurtCd: 0, pendingLevels: 0
+      x: 0, y: 0, r: 16, hp: 100, maxHp: 100, speed: 215, level: 1, xp: 0, xpNext: 4,
+      pickup: 130, atkMul: 1, face: 1, walkPhase: 0, moving: false, hurtCd: 0, pendingLevels: 0, dashCd: 0, dashTime: 0, dashX: 1, dashY: 0
     },
-    weapons: { missile: 1, orb: 0, lightning: 0 },
+    weapons: { missile: 1, orb: 1, lightning: 0 },
     passives: { atk: 0, speed: 0, hp: 0, pickup: 0 },
     timers: { missile: 0.3, lightning: 1.2, spawn: 0.4, bossMinion: 4 },
     orbAngle: 0,
@@ -340,21 +407,21 @@ function newGame() {
 G = newGame();
 
 var MISSILE = [null,
-  { n: 1, dmg: 13, cd: 0.55 }, { n: 1, dmg: 18, cd: 0.48 }, { n: 2, dmg: 18, cd: 0.48 },
-  { n: 2, dmg: 25, cd: 0.42 }, { n: 3, dmg: 28, cd: 0.38 }];
+  { n: 1, dmg: 13, cd: 0.38 }, { n: 1, dmg: 18, cd: 0.34 }, { n: 2, dmg: 18, cd: 0.34 },
+  { n: 2, dmg: 25, cd: 0.29 }, { n: 3, dmg: 28, cd: 0.27 }];
 var ORB = [null,
-  { n: 2, dmg: 11, rad: 72, rot: 2.7 }, { n: 2, dmg: 16, rad: 78, rot: 3.0 },
-  { n: 3, dmg: 18, rad: 84, rot: 3.2 }, { n: 3, dmg: 25, rad: 92, rot: 3.5 },
-  { n: 4, dmg: 30, rad: 100, rot: 3.8 }];
+  { n: 2, dmg: 11, rad: 84, rot: 3.1 }, { n: 2, dmg: 16, rad: 90, rot: 3.4 },
+  { n: 3, dmg: 18, rad: 96, rot: 3.6 }, { n: 3, dmg: 25, rad: 104, rot: 3.9 },
+  { n: 4, dmg: 30, rad: 112, rot: 4.2 }];
 var BOLT = [null,
-  { n: 3, dmg: 20, cd: 2.2 }, { n: 4, dmg: 26, cd: 2.0 }, { n: 5, dmg: 33, cd: 1.8 },
-  { n: 6, dmg: 42, cd: 1.6 }, { n: 8, dmg: 52, cd: 1.35 }];
+  { n: 5, dmg: 20, cd: 1.5 }, { n: 6, dmg: 26, cd: 1.4 }, { n: 7, dmg: 33, cd: 1.25 },
+  { n: 8, dmg: 42, cd: 1.12 }, { n: 10, dmg: 52, cd: 0.95 }];
 
 var ENEMY_TYPES = {
   slime:    { hp: 18, speed: 58,  dmg: 7,  r: 16, xp: 1 },
   goblin:   { hp: 15, speed: 112, dmg: 9,  r: 14, xp: 1 },
   skeleton: { hp: 78, speed: 50,  dmg: 14, r: 18, xp: 3 },
-  boss:     { hp: 2600, speed: 42, dmg: 26, r: 52, xp: 50 }
+  boss:     { hp: 10000, speed: 42, dmg: 26, r: 52, xp: 50 }
 };
 
 /* ---------------- 輸入 ---------------- */
@@ -364,10 +431,18 @@ window.addEventListener("keydown", function (e) {
   keys[k] = true;
   if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(k) >= 0) e.preventDefault();
   if (k === "p" || k === "escape") togglePause();
+  if (k === "h") toggleHelp();
+  if (k === " " && !e.repeat) tryDash();
   if (k === "m") toggleMute();
   if (G.state === "levelup" && (k === "1" || k === "2" || k === "3")) pickChoice(parseInt(k, 10) - 1);
 });
 window.addEventListener("keyup", function (e) { keys[e.key.toLowerCase()] = false; });
+/* 右鍵鎖住 */
+/* 玩遊戲按右鍵不能跳出瀏覽器選單，不然會打斷走位 */
+/* 攔在 document 層，整頁都有效，左鍵和鍵盤不受影響 */
+document.addEventListener("contextmenu", function (e) {
+  e.preventDefault();
+});
 
 var joy = { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
 canvas.addEventListener("pointerdown", function (e) {
@@ -454,7 +529,7 @@ function updateSpawning(dt) {
     spawnEnemy(type);
   }
   /* 怪潮事件：每分鐘一次包圍圈 */
-  if (t > 30 && Math.floor(t) % 60 === 0 && !G._waveAt) {
+  if (t > 30 && Math.floor(t) % 40 === 0 && !G._waveAt) {
     G._waveAt = Math.floor(t);
     var n = 10 + Math.floor(t / 12), p = G.player, dist = Math.hypot(W, H) / 2 + 70;
     for (var j = 0; j < n; j++) {
@@ -464,7 +539,7 @@ function updateSpawning(dt) {
     }
     addText(p.x, p.y - 80, "怪潮來襲！", "#ffab91", 24);
   }
-  if (Math.floor(t) % 60 !== 0) G._waveAt = 0;
+  if (Math.floor(t) % 40 !== 0) G._waveAt = 0;
 }
 
 /* ---------------- 戰鬥 ---------------- */
@@ -489,7 +564,7 @@ function damageEnemy(e, dmg, kx, ky) {
 function killEnemy(e) {
   e.dead = true; G.kills++;
   var colors = { slime: "#69f0ae", goblin: "#aed581", skeleton: "#eceff1", boss: "#ffcc80" };
-  burst(e.x, e.y, e.type === "boss" ? 70 : 12, colors[e.type], e.type === "boss" ? 320 : 170);
+  burst(e.x, e.y, e.type === "boss" ? 70 : 24, colors[e.type], e.type === "boss" ? 320 : 170);
   AudioSys.kill();
   if (e.type === "boss") { winGame(); return; }
   dropGem(e.x, e.y, e.xp);
@@ -525,7 +600,7 @@ function updateWeapons(dt) {
           var baseA = Math.atan2(target.y - p.y, target.x - p.x) + spread;
           G.projectiles.push({
             x: p.x, y: p.y - 10, vx: Math.cos(baseA) * 330, vy: Math.sin(baseA) * 330,
-            target: target, dmg: MISSILE[ml].dmg * p.atkMul, life: 2.2
+            target: target, dmg: MISSILE[ml].dmg * p.atkMul, life: 2.2, pierce: 2, hit: []
           });
         }
         AudioSys.shoot();
@@ -546,7 +621,7 @@ function updateWeapons(dt) {
         if (dist2(ox, oy, e.x, e.y) < rr * rr) {
           e.orbCd = G.time + 0.38;
           var dx = e.x - p.x, dy = e.y - p.y, l = Math.hypot(dx, dy) || 1;
-          damageEnemy(e, ORB[ol].dmg * p.atkMul, dx / l * 190, dy / l * 190);
+          damageEnemy(e, ORB[ol].dmg * p.atkMul, dx / l * 342, dy / l * 342);
           AudioSys.hit();
         }
       }
@@ -593,14 +668,16 @@ function updateWeapons(dt) {
     for (var j2 = 0; j2 < G.enemies.length; j2++) {
       var e2 = G.enemies[j2];
       if (e2.dead) continue;
+      if (pr.hit.indexOf(e2) >= 0) continue;
       var rr2 = e2.r + 8;
       if (dist2(pr.x, pr.y, e2.x, e2.y) < rr2 * rr2) { hitE = e2; break; }
     }
     if (hitE) {
       var l2 = Math.hypot(pr.vx, pr.vy) || 1;
-      damageEnemy(hitE, pr.dmg, pr.vx / l2 * 120, pr.vy / l2 * 120);
+      damageEnemy(hitE, pr.dmg, pr.vx / l2 * 216, pr.vy / l2 * 216);
       AudioSys.hit();
-      G.projectiles.splice(i2, 1);
+      pr.hit.push(hitE);
+      if (pr.hit.length >= pr.pierce) G.projectiles.splice(i2, 1);
     } else if (pr.life <= 0) G.projectiles.splice(i2, 1);
   }
 }
@@ -675,6 +752,7 @@ function pickChoice(idx) {
   updateWeaponChips();
   if (p.pendingLevels > 0) { openLevelUp(); return; }
   $("levelup").classList.remove("on");
+  $("help").classList.remove("on");
   G.state = "playing";
 }
 
@@ -685,9 +763,14 @@ function update(dt) {
   if (!G.bossSpawned && G.time >= BOSS_TIME) spawnBoss();
   updateSpawning(dt);
 
+  p.dashCd -= dt;
+  p.dashTime -= dt;
   var mv = moveVector();
   p.moving = !!(mv.x || mv.y);
-  if (p.moving) {
+  if (p.dashTime > 0) {
+    p.x += p.dashX * 1200 * dt; p.y += p.dashY * 1200 * dt;
+    p.moving = true;
+  } else if (p.moving) {
     p.x += mv.x * p.speed * dt; p.y += mv.y * p.speed * dt;
     p.walkPhase += dt * 11;
     if (mv.x) p.face = mv.x > 0 ? 1 : -1;
@@ -1102,6 +1185,36 @@ function draw(t) {
     ctx.beginPath(); ctx.arc(fx, fy, 2.2, 0, 7); ctx.fill();
   }
   ctx.restore();
+  /* Boss 指引箭頭 */
+  /* Boss 活著且在畫面外才顯示，指向 Boss 方向，靠近就消失 */
+  /* 箭頭放在畫面邊緣，不會擋住中間戰鬥 */
+  if (G.boss && !G.boss.dead && G.state === "playing") {
+    var bx = G.boss.x - camX + W / 2;
+    var by = G.boss.y - camY + H / 2;
+    var out = bx < 90 || bx > W - 90 || by < 90 || by > H - 90;
+    if (out) {
+      var ang = Math.atan2(G.boss.y - G.player.y, G.boss.x - G.player.x);
+      var ax = W / 2 + Math.cos(ang) * (Math.min(W, H) / 2 - 70);
+      var ay = H / 2 + Math.sin(ang) * (Math.min(W, H) / 2 - 70);
+      var dist = Math.round(Math.hypot(G.boss.x - G.player.x, G.boss.y - G.player.y) / 50);
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(ang);
+      ctx.fillStyle = "rgba(255,204,128,0.95)";
+      ctx.beginPath();
+      ctx.moveTo(18, 0);
+      ctx.lineTo(-10, -12);
+      ctx.lineTo(-4, 0);
+      ctx.lineTo(-10, 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = "#ffd9a0";
+      ctx.font = "900 14px system-ui, 'PingFang TC', 'Microsoft JhengHei', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("BOSS " + dist + "m", ax, ay + 34);
+    }
+  }
   /* 暗角 + 受傷紅閃 */
   var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.78);
   vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(2,12,8,0.5)");
@@ -1158,7 +1271,7 @@ function startGame() {
   $("timerSub").textContent = "撐到 5:00，森林魔像現身";
   $("hud").classList.add("on");
   $("btnPause").textContent = "⏸";
-  for (var i = 0; i < 5; i++) spawnEnemy("slime");
+  for (var i = 0; i < 10; i++) spawnEnemy("slime");
   updateWeaponChips(); updateHud();
 }
 function endGame(win) {
@@ -1177,6 +1290,35 @@ function endGame(win) {
 }
 function winGame() { if (G.state === "playing") endGame(true); }
 function loseGame() { if (G.state === "playing") endGame(false); }
+/* 空白鍵衝刺 */
+/* 按空白鍵向移動方向衝 180px，耗時 0.15 秒，冷卻 2 秒 */
+/* 衝刺這版不無敵，只加速，下一版要無敵再單獨改 */
+function tryDash() {
+  if (G.state !== "playing") return;
+  var p = G.player;
+  if (p.dashCd > 0) return;
+  var mv = moveVector();
+  var dx = mv.x, dy = mv.y;
+  if (!dx && !dy) { dx = p.face; dy = 0; }
+  var l = Math.hypot(dx, dy) || 1;
+  p.dashX = dx / l;
+  p.dashY = dy / l;
+  p.dashTime = 0.15;
+  p.dashCd = 2;
+}
+/* 說明開關 */
+/* 說明打開時切到 help 狀態，遊戲暫停，關掉回到 playing */
+var helpPrevState = "playing";
+function toggleHelp() {
+  if (G.state === "playing" || G.state === "paused" || G.state === "menu") {
+    helpPrevState = G.state;
+    G.state = "help";
+    $("help").classList.add("on");
+  } else if (G.state === "help") {
+    $("help").classList.remove("on");
+    G.state = helpPrevState;
+  }
+}
 function togglePause() {
   if (G.state === "playing") {
     G.state = "paused";
@@ -1198,6 +1340,8 @@ $("btnResume").addEventListener("click", togglePause);
 $("btnRestart2").addEventListener("click", startGame);
 $("btnPause").addEventListener("click", function () { if (G.state === "playing" || G.state === "paused") togglePause(); });
 $("btnMute").addEventListener("click", toggleMute);
+$("btnHelp").addEventListener("click", toggleHelp);
+$("btnHelpClose").addEventListener("click", toggleHelp);
 
 /* 主選單背景：先放幾隻史萊姆散步當活背景 */
 (function menuScene() {
@@ -1224,6 +1368,8 @@ function frame(ts) {
       if (l > 190) { e.x += dx / l * e.speed * dt; e.y += dy / l * e.speed * dt; }
       else { e.x += -dy / l * e.speed * 0.7 * dt; e.y += dx / l * e.speed * 0.7 * dt; }
     });
+    updateFx(dt);
+  } else if (G.state === "help") {
     updateFx(dt);
   } else if (G.state === "win" || G.state === "over") {
     updateFx(dt);
