@@ -1,44 +1,3 @@
-<!--
-版本 v6
-原本問題：說明視窗被包在結算視窗裡面，爸爸隱藏所以小孩出不來，H 和問號按鈕都沒反應
-改成什麼：把說明視窗搬出來變成同層獨立視窗，H 在主選單/玩遊戲/暫停都能開關說明
-怎麼測才算通過：主選單按 H 跳說明、玩遊戲按 H 跳說明、按問號跳說明、關說明回到原本狀態、F12無紅字
-交接重點：說明視窗一定要跟主選單/暫停/結算同層，不能包在任何一個視窗裡面
-犯過的錯誤：2026-12-14 v4 - 說明視窗插錯位置被包進結算視窗，導致永遠打不開。教訓：插新視窗要數清楚 div 有沒有關好
-犯過的錯誤：2026-12-14 v2 - 穿透邏輯要有 hit 清單，不然同一顆飛彈會在同一隻怪重複扣血
--->
-<!--
-版本 v5
-原本問題：Boss 血不夠耐打、Boss 現身後找不到王在哪邊
-改成什麼：Boss 血 3900 -> 10000、Boss 在畫面外時顯示邊緣指引箭頭 + 距離
-怎麼測才算通過：5:00 Boss 血條明顯更耐打、Boss 在畫面外有箭頭指方向、靠近 Boss 箭頭消失、打死 Boss 箭頭消失、F12無紅字
-交接重點：Boss 血 10000 是使用者直接指定，不是 x2。指引箭頭只在 Boss 活著且在畫面外才顯示
-犯過的錯誤：2026-12-14 v2 - 穿透邏輯要有 hit 清單，不然同一顆飛彈會在同一隻怪重複扣血
--->
-<!--
-版本 v4
-原本問題：沒有衝刺、沒有說明、看不到版本號
-改成什麼：空白鍵衝刺、右下角 H 說明按鈕 + 說明視窗寫按鍵配置、右上角顯示 v4
-怎麼測才算通過：空白鍵衝刺 180px、冷卻 2 秒、按 H 或右下角按鈕開說明、說明開著遊戲暫停、右上角看到 v4、F12無紅字
-交接重點：衝刺這版不無敵，只加速。說明打開時狀態切到 help，關掉回到 playing
-犯過的錯誤：2026-12-14 v2 - 穿透邏輯要有 hit 清單，不然同一顆飛彈會在同一隻怪重複扣血
--->
-<!--
-版本 v3
-原本問題：玩遊戲時按右鍵會跳出瀏覽器選單，打斷操作
-改成什麼：整頁禁止右鍵選單，右鍵按下不會跳出視窗
-怎麼測才算通過：在遊戲畫面按右鍵完全沒選單、左鍵/WASD/搖桿操作都正常、F12無紅字
-交接重點：右鍵鎖住是為了遊戲操作不被打斷，不是鎖 F12
-犯過的錯誤：2026-12-14 v2 - 穿透邏輯要有 hit 清單，不然同一顆飛彈會在同一隻怪重複扣血
--->
-<!--
-版本 v2
-原本問題：試玩版不夠爽，射速慢、開局只有一種武器、清怪節奏慢
-改成什麼：射速加快約30%、開局雙武器、飛彈穿透、寶珠變大、閃電連鎖變多、擊退變強、粒子變多、磁吸變大、怪變多、升級變快、怪潮變頻繁、Boss血量x1.5
-怎麼測才算通過：開局就有飛彈+寶珠、10秒內升等、飛彈穿2隻怪、打怪擊退明顯、5:00 Boss血條更耐打、F12無紅字
-交接重點：試玩版目標是爽，不是虐玩家。Boss血 3900 = 2600 x 1.5
-犯過的錯誤：2026-12-14 v2 - 第一次在這個專案加穿透邏輯，教訓：飛彈要有 hit 清單記錄已打過的怪，不然同一顆飛彈會在同一隻怪身上重複扣血
--->
 <!doctype html>
 <html lang="zh-Hant">
 <head>
@@ -96,7 +55,7 @@
   #bosstrack { height: 14px; border-radius: 7px; background: rgba(0,0,0,.6); border: 1px solid rgba(255,200,120,.5); overflow: hidden; }
   #bossfill { height: 100%; width: 100%; background: linear-gradient(90deg, #b71c1c, #ff7043); transition: width .15s; }
   #weapons {
-    position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap; max-width: 70vw;
+    position: absolute; left: 124px; bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap; max-width: 70vw;
   }
   .wchip {
     background: rgba(6,26,19,.72); border: 1px solid rgba(150,230,180,.25); border-radius: 10px;
@@ -104,8 +63,14 @@
   }
   .wchip b { color: #ffe082; }
   #hint {
-    position: absolute; right: 12px; bottom: 12px; font-size: 12px; color: rgba(220,245,225,.75);
+    position: absolute; right: 64px; bottom: 12px; font-size: 12px; color: rgba(220,245,225,.75);
     background: rgba(6,26,19,.55); border-radius: 10px; padding: 6px 10px;
+  }
+  /* v10 遊戲中版號：右下角小字，不擋操作 */
+  #verBadge {
+    position: absolute; right: 12px; bottom: 12px; font-size: 12px; font-weight: 800;
+    color: rgba(220,245,225,.8); background: rgba(6,26,19,.55); border-radius: 8px;
+    padding: 5px 8px; pointer-events: none;
   }
   @media (max-width: 640px) {
     #hudrow { left: 8px; right: 8px; gap: 6px; }
@@ -174,6 +139,7 @@
   .choice .name { font-size: 17px; font-weight: 900; margin: 6px 0 2px; }
   .choice .lv { font-size: 12px; color: #ffe082; font-weight: 700; }
   .choice .desc { font-size: 13px; color: #c4e6cf; line-height: 1.55; margin-top: 5px; }
+  .choice .hint { font-size: 12px; color: #ffe082; font-weight: 700; line-height: 1.5; margin-top: 7px; }
 
   /* result */
   #resultTitle { font-size: clamp(28px, 7vw, 40px); margin: 0 0 6px; letter-spacing: 2px; }
@@ -181,13 +147,81 @@
   .stat { background: rgba(255,255,255,.05); border: 1px solid rgba(150,230,180,.18); border-radius: 12px; padding: 12px 4px; }
   .stat .v { font-size: 26px; font-weight: 900; color: #c8f5d2; font-variant-numeric: tabular-nums; }
   .stat .k { font-size: 12px; color: #a8d8b8; margin-top: 2px; }
-  /* 版本號 */
-  #ver { position: absolute; top: 2px; right: 8px; font-size: 11px; color: rgba(220,245,225,.7); pointer-events: none; z-index: 5; }
-  /* 說明按鈕 */
-  #btnHelp { position: absolute; right: 12px; bottom: 48px; pointer-events: auto; }
-  /* 說明內容 */
-  #helpList { text-align: left; font-size: 14px; line-height: 2; color: #dcefe0; }
-  #helpList kbd { margin-right: 6px; }
+</style>
+
+<style>
+/* v2 商城/存檔/每日/成就/DEV 面板樣式 */
+.svbtn{pointer-events:auto;min-height:44px;padding:10px 18px;border:1px solid rgba(255,213,79,.55);border-radius:999px;background:rgba(20,50,36,.92);color:#ffe082;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit}
+.svbtn:active{transform:scale(.96)}
+.svbtn.red{background:linear-gradient(180deg,#e53935,#b71c1c);color:#fff;border-color:#ff8a80}
+.svrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+#walletLine{font-size:17px;font-weight:900;color:#ffd54f;margin:8px 0 2px}
+.vbadge{display:inline-block;background:#fff;color:#333;padding:3px 12px;border-radius:999px;font-weight:900;font-size:13px;margin:4px}
+.svpanel{position:absolute;inset:0;display:none;place-items:center;padding:14px;background:rgba(2,12,8,.78);z-index:40;overflow-y:auto}
+.svpanel.on{display:grid}
+.svcard{width:min(620px,100%);max-height:92dvh;overflow-y:auto;background:rgba(8,34,25,.97);border:1px solid rgba(255,213,79,.45);border-radius:18px;padding:18px;text-align:left}
+.svcard h2{margin:0 0 4px;color:#ffe082;text-align:center}
+.svcard .closeRow{text-align:center;margin-top:14px}
+.shopCat{font-size:17px;font-weight:900;color:#c8f5d2;margin:16px 0 6px}
+.shopCat.perm{color:#ff5252;font-size:20px}
+.shopItem{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid rgba(150,230,180,.2);border-radius:12px;padding:8px 10px;margin:6px 0}
+.shopItem .ic{font-size:26px;width:36px;text-align:center}
+.shopItem .inf{flex:1;min-width:0}
+.shopItem .nm{font-weight:900}
+.shopItem .ds{font-size:12px;color:#a8d8b8}
+.shopItem .pr{color:#ffd54f;font-weight:900;white-space:nowrap}
+.shopItem button{min-height:40px;padding:8px 14px;border-radius:999px;border:0;background:linear-gradient(180deg,#ffd54f,#ffb300);color:#4e342e;font-weight:900;cursor:pointer;font-family:inherit;white-space:nowrap}
+.shopItem button:disabled{background:#455a4e;color:#b0bec5;cursor:default}
+.shopItem button.eq{background:linear-gradient(180deg,#57d977,#27a34c);color:#06240f}
+.taskRow{display:flex;justify-content:space-between;gap:10px;background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;margin:6px 0;font-weight:700}
+.taskRow .done{color:#69f0ae}
+.achRow{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.05);border-radius:12px;padding:8px 12px;margin:6px 0}
+.achRow.locked{opacity:.45}
+#settleBox{background:rgba(255,213,79,.1);border:1px solid rgba(255,213,79,.4);border-radius:12px;padding:10px 14px;margin:12px 0;font-weight:800;line-height:1.8;color:#ffe082}
+#svToast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#ffe082;padding:10px 18px;border-radius:999px;font-weight:900;z-index:60;display:none;max-width:92vw;text-align:center}
+#saveCodeOut,#saveCodeIn{width:100%;min-height:64px;border-radius:10px;border:1px solid rgba(255,213,79,.4);background:rgba(0,0,0,.4);color:#fff;padding:8px;font-size:12px;word-break:break-all}
+.warn{color:#ff8a80;font-weight:800;font-size:13px;line-height:1.6}
+#wrap.frame-forest{box-shadow:inset 0 0 0 6px #2e7d32,inset 0 0 42px rgba(46,125,50,.8)}
+#wrap.frame-moon{box-shadow:inset 0 0 0 6px #5e35b1,inset 0 0 42px rgba(94,53,177,.85)}
+#wrap.frame-star{box-shadow:inset 0 0 0 6px #ffd54f,inset 0 0 54px rgba(255,213,79,.9)}
+#devPanel{position:fixed;left:0;bottom:0;width:min(50vw,560px);height:50dvh;min-width:280px;min-height:200px;z-index:99;background:rgba(0,0,0,.88);color:#e8f5e9;border:1px solid #4caf50;border-radius:0 12px 0 0;font-family:ui-monospace,monospace;font-size:12px;display:none;overflow:auto;resize:both;flex-direction:column}
+#devHead{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#1b5e20;font-weight:800;cursor:move;flex-wrap:wrap;gap:6px}
+#devHead button{background:#fff;color:#222;border:0;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:12px;font-weight:700}
+#aiBadge{position:fixed;top:64px;right:12px;z-index:60;display:none;background:rgba(20,40,20,.85);color:#a5d6a7;border:1px solid #66bb6a;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800;pointer-events:none}
+#devLog{flex:1;min-height:90px;overflow:auto;padding:6px 8px;line-height:1.5;white-space:pre-wrap;word-break:break-all}
+#devGate{position:fixed;left:12px;bottom:12px;z-index:100;background:rgba(0,0,0,.9);border:1px solid #4caf50;border-radius:12px;padding:12px;display:none;color:#e8f5e9}
+#devGate input{padding:8px;border-radius:8px;border:0;margin-right:6px}
+/* v4 回標題確認框蓋在暫停遮罩之上；DEV 選關列 */
+#confirmMenu{z-index:50}
+#devMaps{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px 8px;background:rgba(27,94,32,.55);border-bottom:1px solid rgba(76,175,80,.5)}
+#devMaps button{background:#fff;color:#222;border:0;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:12px;font-weight:700}
+#devMaps button:active{transform:scale(.95)}
+/* v6 DEV 選技能列；衝刺鈕（手機/桌面皆可點，冷卻變灰） */
+#devSkills{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px 8px;background:rgba(27,94,32,.4);border-bottom:1px solid rgba(76,175,80,.5)}
+#devSkills button{background:#fff;color:#222;border:0;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:12px;font-weight:700}
+#devSkills button:active{transform:scale(.95)}
+/* v12 DEV 出怪滑桿列 */
+#devSliders{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 8px;background:rgba(27,94,32,.3);border-bottom:1px solid rgba(76,175,80,.5)}
+#devSliders label{display:flex;align-items:center;gap:5px;font-weight:700}
+#devSliders input[type=range]{width:110px}
+#devSliders span{min-width:34px;color:#a5d6a7}
+#devSliders button{background:#fff;color:#222;border:0;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:12px;font-weight:700}
+/* v13 DEV AI 全自動測試列 */
+#devAutoTest{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;background:rgba(27,94,32,.22);border-bottom:1px solid rgba(76,175,80,.5)}
+#devAutoTest label{display:flex;align-items:center;gap:3px;font-weight:700}
+#devAutoTest button,#devAutoTest select{background:#fff;color:#222;border:0;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:12px;font-weight:700}
+#devAutoTest button:disabled{opacity:.45;cursor:default}
+#devTestReport{width:100%;min-height:72px;border-radius:8px;border:1px solid rgba(165,214,167,.5);background:rgba(0,0,0,.45);color:#e8f5e9;padding:6px;font-size:12px;font-family:inherit}
+#btnDash{position:absolute;right:16px;bottom:64px;width:64px;height:64px;border-radius:50%;font-size:26px;z-index:5}
+#btnDash.cd{opacity:.38}
+@media(max-width:640px){#devPanel{width:92vw}}
+/* v3 地圖選擇：六張卡，鎖定/通關/獎勵一眼看懂 */
+#mapSelect{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+.mapBtn{pointer-events:auto;min-height:64px;border-radius:14px;border:2px solid rgba(150,230,180,.3);background:rgba(255,255,255,.06);color:#eef7ee;font-family:inherit;font-weight:800;cursor:pointer;padding:8px 4px;line-height:1.45}
+.mapBtn small{display:block;font-size:11px;color:#a8d8b8;font-weight:700}
+.mapBtn.sel{border-color:#ffd54f;background:rgba(255,213,79,.16)}
+.mapBtn.locked{opacity:.45}
+@media(max-width:480px){#mapSelect{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -206,8 +240,9 @@
         <div id="timerSub">撐到 5:00，森林魔像現身</div>
       </div>
       <div id="rightbox">
-        <div class="panel" id="kills">擊殺 0</div>
+        <div class="panel" id="kills">擊破 0</div><div class="panel" id="hudBadge" style="display:none"></div>
         <button class="iconbtn" id="btnPause" aria-label="暫停">⏸</button>
+        <button class="iconbtn" id="btnHome" aria-label="回到標題">🏠</button>
         <button class="iconbtn" id="btnMute" aria-label="靜音切換">🔊</button>
       </div>
     </div>
@@ -216,22 +251,31 @@
       <div id="bosstrack"><div id="bossfill"></div></div>
     </div>
     <div id="weapons"></div>
-    <div id="ver">v6</div>
-    <button class="iconbtn" id="btnHelp" aria-label="說明">❓</button>
-    <div id="hint">WASD / 方向鍵移動 · P 暫停</div>
+    <button class="iconbtn" id="btnDash" aria-label="衝刺">💨</button>
+    <div id="hint">WASD / 方向鍵移動 · 空白鍵衝刺 · P/Q/Esc 暫停</div>
+    <div id="verBadge">v22</div>
   </div>
 
   <div class="overlay on" id="menu">
     <div class="card">
       <h1>倖存者小英雄</h1>
-      <p class="sub">小魔法師誤闖魔法森林，怪物從四面八方湧來！<br>武器會自動攻擊，你只要專心走位、撿經驗寶石、升級強化，撐到 5:00 擊敗森林魔像。</p>
+      <div><span class="vbadge">版本 v22</span><span class="vbadge" id="menuBadge"></span></div>
+      <div id="walletLine">⭐ 星塵幣 <span id="walletAmt">0</span></div>
+      <button class="bigbtn" id="btnStart">開始冒險</button>
+      <div id="mapSelect" aria-label="地圖選擇"></div>
+      <div class="svrow">
+        <button class="svbtn" id="btnShop">🛒 商城</button>
+        <button class="svbtn" id="btnDaily">📅 每日任務</button>
+        <button class="svbtn" id="btnAch">🏆 成就</button>
+        <button class="svbtn red" id="btnSave">💾 存檔</button>
+      </div>
+      <p class="sub">小魔法師誤闖魔法森林，怪物從四面八方湧來！<br>六種武器會自動攻擊（飛彈／環射／閃電／毒液／箭雨／星刃），升級三選一自由搭配，你只要專心走位、撿經驗寶石、升級強化，撐到 5:00 擊敗地圖 Boss，通關解鎖下一張地圖。<br>💡 小提示：專精 3～4 種武器升到滿級，比六種全拿更強<br>結算賺星塵幣逛商城，永久強化越打越強。</p>
       <div class="rules">
         <div class="rule"><span class="big">🧙</span>移動閃避<br>武器自動攻擊</div>
         <div class="rule"><span class="big">💎</span>撿經驗寶石<br>升級三選一</div>
-        <div class="rule"><span class="big">🌳</span>5:00 Boss 現身<br>擊敗即通關</div>
+        <div class="rule"><span class="big">🗺️</span>六張地圖<br>通關逐張解鎖</div>
       </div>
-      <button class="bigbtn" id="btnStart">開始冒險</button>
-      <div class="keys">電腦：<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向鍵移動，<kbd>P</kbd> 暫停，<kbd>H</kbd> 看說明<br>手機：手指按住拖曳，虛擬搖桿移動</div>
+      <div class="keys">電腦：<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 或方向鍵移動，<kbd>空白鍵</kbd> 衝刺，<kbd>P</kbd>/<kbd>Q</kbd>/<kbd>Esc</kbd> 暫停<br>手機：手指按住拖曳移動，點 💨 衝刺</div>
     </div>
   </div>
 
@@ -245,10 +289,20 @@
 
   <div class="overlay" id="pauseMenu">
     <div class="card">
-      <h2 id="resultTitle" style="color:#c8f5d2">暫停中</h2>
-      <p class="sub">森林的怪物正在等你回來……</p>
+      <h2 id="resultTitle" style="color:#c8f5d2">⏸ 已暫停</h2>
+      <p class="sub">按 P / Q / Esc 或點畫面繼續戰鬥</p>
       <button class="bigbtn" id="btnResume">繼續戰鬥</button>
-      <div class="keys"><button class="iconbtn" id="btnRestart2" aria-label="重新開始" style="width:auto;padding:0 18px;font-size:15px;font-weight:700">↻ 重新開始</button></div>
+      <div class="keys"><button class="iconbtn" id="btnRestart2" aria-label="重新開始" style="width:auto;padding:0 18px;font-size:15px;font-weight:700">↻ 重新開始</button>
+      <button class="iconbtn" id="btnHomePause" aria-label="回到標題" style="width:auto;padding:0 18px;font-size:15px;font-weight:700">🏠 回到標題</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="confirmMenu">
+    <div class="card">
+      <h2 style="color:#ffe082" id="confirmTitle">🏠 回到標題？</h2>
+      <p class="sub" id="confirmSub">確定要離開這一局嗎？目前進度不會結算星塵幣。</p>
+      <div class="svrow"><button class="svbtn red" id="btnLeave">確定離開</button>
+      <button class="svbtn" id="btnStay">繼續遊戲</button></div>
     </div>
   </div>
 
@@ -258,29 +312,53 @@
       <p class="sub" id="resultSub"></p>
       <div class="stats">
         <div class="stat"><div class="v" id="stTime">0:00</div><div class="k">存活時間</div></div>
-        <div class="stat"><div class="v" id="stKills">0</div><div class="k">擊殺數</div></div>
+        <div class="stat"><div class="v" id="stKills">0</div><div class="k">擊破數</div></div>
         <div class="stat"><div class="v" id="stLevel">1</div><div class="k">到達等級</div></div>
       </div>
-      <button class="bigbtn" id="btnAgain">再來一局</button>
+      <div id="settleBox"></div><div><span class="vbadge">版本 v22</span></div><div class="svrow"><button class="bigbtn" id="btnAgain">再來一局</button></div><div class="svrow"><button class="svbtn" id="btnShop2">🛒 商城</button><button class="svbtn" id="btnMenu2">回主選單</button></div>
     </div>
   </div>
 
-  <div class="overlay" id="help">
-    <div class="card">
-      <h2 id="levelTitle">❓ 按鍵說明</h2>
-      <div id="helpList">
-        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向鍵：移動</div>
-        <div><kbd>空白鍵</kbd>：衝刺</div>
-        <div><kbd>P</kbd> / <kbd>Esc</kbd>：暫停</div>
-        <div><kbd>M</kbd>：靜音</div>
-        <div><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>：升級時選強化</div>
-        <div><kbd>H</kbd>：開 / 關說明</div>
-        <div>右鍵：已鎖住，不會跳出選單</div>
-        <div>手機：手指按住拖曳，虛擬搖桿移動</div>
-      </div>
-      <div class="keys"><button class="bigbtn" id="btnHelpClose">關閉說明</button></div>
-    </div>
-  </div>
+<div class="svpanel" id="shopPanel"><div class="svcard">
+<h2>🛒 商城</h2><div id="walletLine" style="text-align:center">⭐ 星塵幣 <span id="shopWallet">0</span></div>
+<div id="shopList"></div>
+<div class="closeRow"><button class="svbtn" id="btnRestore">↩ 全部恢復預設</button>
+<button class="svbtn" id="btnShopClose">關閉</button></div></div></div>
+<div class="svpanel" id="dailyPanel"><div class="svcard"><h2>📅 每日任務</h2>
+<p class="sub" style="text-align:center">完成自動領取，每天重置，共 1,000 星塵幣</p>
+<div id="dailyList"></div><div class="closeRow"><button class="svbtn" data-close="dailyPanel">關閉</button></div></div></div>
+<div class="svpanel" id="achPanel"><div class="svcard"><h2>🏆 成就</h2>
+<div id="achList"></div><div class="closeRow"><button class="svbtn" data-close="achPanel">關閉</button></div></div></div>
+<div class="svpanel" id="savePanel"><div class="svcard"><h2>💾 存檔</h2>
+<div id="saveSummary" style="font-weight:800;line-height:1.8"></div>
+<p class="warn">⚠ 自動存檔存在瀏覽器裡，清除瀏覽器或網站資料會讓進度消失，匯出存檔檔是唯一備份。</p>
+<label>存檔碼</label><textarea id="saveCodeOut" readonly></textarea>
+<div class="svrow"><button class="svbtn" id="btnCopyCode">複製存檔碼</button>
+<button class="svbtn" id="btnExport">匯出 .json</button></div>
+<label>匯入存檔碼</label><textarea id="saveCodeIn" placeholder="貼上 LUCISUR1. 開頭的存檔碼"></textarea>
+<div class="svrow"><button class="svbtn" id="btnImportCode">匯入存檔碼</button>
+<button class="svbtn" id="btnImportFile">匯入 .json</button>
+<input type="file" id="saveFileIn" accept=".json,application/json" style="display:none"></div>
+<div class="closeRow"><button class="svbtn" data-close="savePanel">關閉</button></div></div></div>
+<div id="svToast"></div>
+<div id="aiBadge">🤖 AI操控中</div>
+<div id="devGate"><div style="font-weight:900;margin-bottom:8px">DEV</div>
+<input type="password" id="devPw" placeholder="密碼"><button class="svbtn" id="devPwBtn">進入</button>
+<button class="svbtn" id="devPwCancel">取消</button></div>
+<div id="devPanel"><div id="devHead"><span>DEV <span id="devFps">FPS --</span></span>
+<span><button id="devCoins" type="button">+1,000,000 星塵幣</button>
+<button id="devUnlock" type="button">商城全解鎖</button>
+<button id="devAI" type="button">🤖 AI 自動操控：關</button>
+<button id="devAIHuman" type="button">🤖 AI 人性模式：開</button>
+<button id="devBgRun" type="button">🌙 背景運行：關</button>
+<button id="devCopy" type="button">複製</button>
+<button id="devClear" type="button">清除</button>
+<button id="devClose" type="button">關閉</button></span></div>
+<div id="devMaps"><span>選關卡：</span><button type="button" data-devmap="1">魔法森林</button><button type="button" data-devmap="2">星夜雪原</button><button type="button" data-devmap="3">熔岩裂谷</button><button type="button" data-devmap="4">深海遺跡</button><button type="button" data-devmap="5">亡靈墓園</button><button type="button" data-devmap="6">星盤祭壇</button><button type="button" id="devUnlockMaps">全地圖解鎖</button></div>
+<div id="devSkills"><span>選技能（點一次升一級）：</span></div>
+<div id="devSliders"><label>出怪速度 <input type="range" id="devSpawnSpeed" min="0.1" max="5" step="0.1" value="3.2"><span id="devSpawnSpeedVal">x3.2</span></label><label>場上上限 <input type="range" id="devSpawnCap" min="0" max="60" step="1" value="30"><span id="devSpawnCapVal">30</span></label><button id="devCopySettings" type="button">複製設定</button></div>
+<div id="devAutoTest"><span>AI 全自動測試：</span><label><input type="checkbox" class="devTestMap" value="1">1魔法森林</label><label><input type="checkbox" class="devTestMap" value="2">2星夜雪原</label><label><input type="checkbox" class="devTestMap" value="3">3熔岩裂谷</label><label><input type="checkbox" class="devTestMap" value="4">4深海遺跡</label><label><input type="checkbox" class="devTestMap" value="5">5亡靈墓園</label><label><input type="checkbox" class="devTestMap" value="6">6星盤祭壇</label><label>速度 <select id="devTestSpeed"><option value="1">x1</option><option value="2">x2</option><option value="4">x4</option><option value="8" selected>x8</option></select></label><label>每張跑 <select id="devTestRepeat"><option value="1" selected>1次</option><option value="3">3次</option><option value="5">5次</option><option value="10">10次</option></select></label><span id="devTestProgress"></span><button id="devTestStart" type="button">開始測試</button><button id="devTestStop" type="button" disabled>停止</button><button id="devTestCopy" type="button">複製報告</button><textarea id="devTestReport" readonly placeholder="AI 全自動測試報告會顯示在這裡"></textarea></div>
+<div id="devLog"></div></div>
 </div>
 
 <script>
@@ -334,6 +412,7 @@ var AudioSys = {
     }
   },
   tone: function (freq, t, dur, type, vol, dest) {
+    if (typeof AI_TEST !== "undefined" && AI_TEST.active && AI_TEST.speed > 1) return;
     var o = this.ctx.createOscillator(), g = this.ctx.createGain();
     o.type = type; o.frequency.setValueAtTime(freq, t);
     g.gain.setValueAtTime(0, t);
@@ -343,6 +422,7 @@ var AudioSys = {
     o.start(t); o.stop(t + dur + 0.05);
   },
   sweep: function (f0, f1, dur, type, vol) {
+    if (typeof AI_TEST !== "undefined" && AI_TEST.active && AI_TEST.speed > 1) return;
     if (!this.ctx) return;
     var t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
     o.type = type; o.frequency.setValueAtTime(f0, t);
@@ -351,6 +431,7 @@ var AudioSys = {
     o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.05);
   },
   noise: function (dur, vol, freq) {
+    if (typeof AI_TEST !== "undefined" && AI_TEST.active && AI_TEST.speed > 1) return;
     if (!this.ctx) return;
     var t = this.ctx.currentTime, len = Math.max(1, (this.ctx.sampleRate * dur) | 0);
     var buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate), d = buf.getChannelData(0);
@@ -388,61 +469,108 @@ var AudioSys = {
 
 /* ---------------- 遊戲狀態 ---------------- */
 var BOSS_TIME = 300;
+/* v3 地圖表：為什麼=六張地圖共用核心，只換色盤/怪表/Boss/倍率；動到=生成、繪圖、結算獎勵；測法=逐張選圖開局與結算明細 */
+var MAPS = [
+  null,
+  { id:1, name:"魔法森林", icon:"🌲", bonus:0, hpMul:1, spdMul:1, spawnMul:1, types:["slime","goblin","skeleton"], bossName:"森林魔像", bossIcon:"🌳", bossHp:2600, bg:"#123826", tint:"rgba(255,255,255,0.025)", speck:"rgba(110,200,130,0.5)", flower:"#f8bbd0" },
+  { id:2, name:"星夜雪原", icon:"❄️", bonus:100, hpMul:1.1, spdMul:1.03, spawnMul:1, types:["snowball","icebeast","frostbat"], bossName:"雪原巨像", bossIcon:"🧊", bossHp:3000, bg:"#16324a", tint:"rgba(179,229,252,0.06)", speck:"rgba(225,245,254,0.75)", flower:"#b3e5fc" },
+  { id:3, name:"熔岩裂谷", icon:"🌋", bonus:200, hpMul:1.25, spdMul:1.06, spawnMul:1.15, types:["lavaworm","spark","obsidian"], bossName:"熔岩魔像", bossIcon:"🔥", bossHp:3500, bg:"#2a1210", tint:"rgba(255,112,67,0.05)", speck:"rgba(255,138,101,0.65)", flower:"#ffcc80" },
+  { id:4, name:"深海遺跡", icon:"🌊", bonus:300, hpMul:1.45, spdMul:1.09, spawnMul:1.15, types:["jelly","crab","squid"], bossName:"深海巨獸", bossIcon:"🐙", bossHp:4100, bg:"#0a2438", tint:"rgba(100,181,246,0.06)", speck:"rgba(128,222,234,0.55)", flower:"#80deea" },
+  { id:5, name:"亡靈墓園", icon:"🪦", bonus:450, hpMul:1.7, spdMul:1.12, spawnMul:1.15, types:["ghost","vampbat","tomb"], bossName:"亡靈騎士", bossIcon:"💀", bossHp:4800, bg:"#241a30", tint:"rgba(179,157,219,0.06)", speck:"rgba(206,147,216,0.5)", flower:"#ce93d8" },
+  { id:6, name:"星盤祭壇", icon:"🌌", bonus:650, hpMul:1.6, spdMul:1.08, spawnMul:1.15, types:["comet","voideye","starguard"], bossName:"星盤守護者", bossIcon:"⭐", bossHp:4000, bg:"#0b1026", tint:"rgba(255,213,79,0.045)", speck:"rgba(255,241,150,0.7)", flower:"#ffd54f" }
+];
+function curMap() { return MAPS[(G && G.mapId) || 1] || MAPS[1]; }
 var G = null;
 function newGame() {
   return {
-    state: "menu", time: 0, kills: 0, shake: 0, flashRed: 0,
+    state: "menu", time: 0, kills: 0, shake: 0, flashRed: 0, mapId: 1,
     player: {
-      x: 0, y: 0, r: 16, hp: 100, maxHp: 100, speed: 215, level: 1, xp: 0, xpNext: 4,
-      pickup: 130, atkMul: 1, face: 1, walkPhase: 0, moving: false, hurtCd: 0, pendingLevels: 0, dashCd: 0, dashTime: 0, dashX: 1, dashY: 0
+      x: 0, y: 0, r: 16, hp: 100, maxHp: 100, speed: 215, level: 1, xp: 0, xpNext: 6,
+      pickup: 90, atkMul: 1, face: 1, walkPhase: 0, moving: false, hurtCd: 0, pendingLevels: 0,
+      dashCd: 0, dashT: 0, dashDx: 1, dashDy: 0, lastMoveX: 1, lastMoveY: 0, flameX: null, flameY: null, flamePhase: "burn", flamePhaseT: 4
     },
-    weapons: { missile: 1, orb: 1, lightning: 0 },
+    weapons: { missile: 1, orb: 0, lightning: 0, poison: 0, meteor: 0, boomerang: 0, flame: 0 },
     passives: { atk: 0, speed: 0, hp: 0, pickup: 0 },
-    timers: { missile: 0.3, lightning: 1.2, spawn: 0.4, bossMinion: 4 },
+    timers: { missile: 0.3, orb: 0.4, lightning: 1.2, poison: 1.4, meteor: 1.8, boomerang: 1.0, spawn: 0.4, bossMinion: 4 },
     orbAngle: 0,
-    enemies: [], projectiles: [], gems: [], particles: [], texts: [], bolts: [], hearts: [],
+    enemies: [], projectiles: [], gems: [], particles: [], texts: [], bolts: [], hearts: [], hazards: [], eproj: [], inks: [], beamAngle: 0,
+    puddles: [], lobs: [], meteors: [], rings: [], blades: [], flames: [], stars: [], ghosts: [], confirmFrom: "playing", confirmStage: 0, confirmMode: "leave",
     boss: null, bossSpawned: false
   };
 }
 G = newGame();
 
 var MISSILE = [null,
-  { n: 1, dmg: 13, cd: 0.38 }, { n: 1, dmg: 18, cd: 0.34 }, { n: 2, dmg: 18, cd: 0.34 },
-  { n: 2, dmg: 25, cd: 0.29 }, { n: 3, dmg: 28, cd: 0.27 }];
+  { n: 1, dmg: 13, cd: 0.55 }, { n: 1, dmg: 18, cd: 0.48 }, { n: 2, dmg: 18, cd: 0.48 },
+  { n: 2, dmg: 25, cd: 0.42 }, { n: 3, dmg: 28, cd: 0.38 }];
+/* v17 環射星彈表（內部 id 沿用 orb 相容存檔）：全方向一圈星彈，pierce=可命中敵人數 */
 var ORB = [null,
-  { n: 2, dmg: 11, rad: 84, rot: 3.1 }, { n: 2, dmg: 16, rad: 90, rot: 3.4 },
-  { n: 3, dmg: 18, rad: 96, rot: 3.6 }, { n: 3, dmg: 25, rad: 104, rot: 3.9 },
-  { n: 4, dmg: 30, rad: 112, rot: 4.2 }];
+  { n: 8, dmg: 13, cd: 1.7, pierce: 1 }, { n: 10, dmg: 16, cd: 1.55, pierce: 1 },
+  { n: 12, dmg: 20, cd: 1.4, pierce: 2 }, { n: 15, dmg: 24, cd: 1.25, pierce: 2 },
+  { n: 18, dmg: 29, cd: 1.1, pierce: 3 }];
 var BOLT = [null,
-  { n: 5, dmg: 20, cd: 1.5 }, { n: 6, dmg: 26, cd: 1.4 }, { n: 7, dmg: 33, cd: 1.25 },
-  { n: 8, dmg: 42, cd: 1.12 }, { n: 10, dmg: 52, cd: 0.95 }];
+  { n: 3, dmg: 20, cd: 2.2 }, { n: 4, dmg: 26, cd: 2.0 }, { n: 5, dmg: 33, cd: 1.8 },
+  { n: 6, dmg: 42, cd: 1.6 }, { n: 8, dmg: 52, cd: 1.35 }];
+var POISON = [null,
+  { n: 1, rad: 90, dur: 4.0, dps: 20, burst: 20, cd: 3.5 }, { n: 1, rad: 102, dur: 4.5, dps: 27, burst: 28, cd: 3.25 },
+  { n: 1, rad: 115, dur: 5.0, dps: 34, burst: 35, cd: 3.0 }, { n: 2, rad: 128, dur: 5.5, dps: 41, burst: 43, cd: 2.75 },
+  { n: 2, rad: 140, dur: 6.0, dps: 48, burst: 50, cd: 2.5 }];
+/* v5 回旋星刃表：為什麼=第七種武器、去回穿透補直線清群；動到=升級池/HUD/戰鬥；測法=逐級表與去回命中測試 */
+var BOOMERANG = [null,
+  { n: 1, dmg: 18, cd: 2.4, range: 300 }, { n: 1, dmg: 23, cd: 2.2, range: 330 },
+  { n: 2, dmg: 28, cd: 2.0, range: 360 }, { n: 2, dmg: 33, cd: 1.8, range: 400 },
+  { n: 3, dmg: 38, cd: 1.6, range: 440 }];
+/* v7 星焰足跡表：為什麼=只要走路就持續生火太強；改間歇循環，燃燒4秒留火、冷卻期不生火，升級縮短冷卻；測法=模擬循環確認冷卻期零新火 */
+var FLAME = [null,
+  { dps: 12, rad: 26, dur: 4, cd: 4 }, { dps: 17, rad: 29, dur: 4, cd: 3.5 },
+  { dps: 22, rad: 32, dur: 4, cd: 3 }, { dps: 27, rad: 35, dur: 4, cd: 2.5 },
+  { dps: 32, rad: 38, dur: 4, cd: 2 }];
+var METEOR = [null,
+  { n: 3, dmg: 22, cd: 3.0, rad: 64 }, { n: 4, dmg: 27, cd: 2.75, rad: 68 },
+  { n: 5, dmg: 33, cd: 2.5, rad: 72 }, { n: 6, dmg: 39, cd: 2.25, rad: 76 },
+  { n: 7, dmg: 45, cd: 2.0, rad: 80 }];
 
 var ENEMY_TYPES = {
   slime:    { hp: 18, speed: 58,  dmg: 7,  r: 16, xp: 1 },
-  goblin:   { hp: 15, speed: 112, dmg: 9,  r: 14, xp: 1 },
+  goblin:   { hp: 12, speed: 112, dmg: 9,  r: 14, xp: 1 },
   skeleton: { hp: 78, speed: 50,  dmg: 14, r: 18, xp: 3 },
-  boss:     { hp: 10000, speed: 42, dmg: 26, r: 52, xp: 50 }
+  snowball: { hp: 16, speed: 80,  dmg: 7,  r: 15, xp: 1 },
+  icebeast: { hp: 95, speed: 38, dmg: 16, r: 24, xp: 3 },
+  frostbat: { hp: 11, speed: 88,  dmg: 9,  r: 14, xp: 1 },
+  lavaworm: { hp: 34, speed: 62,  dmg: 10, r: 17, xp: 2 },
+  lavaworm_s:{ hp: 12, speed: 88, dmg: 6,  r: 11, xp: 1 },
+  spark:    { hp: 10, speed: 96,  dmg: 8,  r: 13, xp: 1 },
+  obsidian: { hp: 104, speed: 34, dmg: 18, r: 26, xp: 4 },
+  jelly:    { hp: 42, speed: 52,  dmg: 10, r: 18, xp: 2 },
+  crab:     { hp: 107, speed: 60,  dmg: 13, r: 20, xp: 3 },
+  squid:    { hp: 38, speed: 70,  dmg: 10, r: 16, xp: 2 },
+  ghost:    { hp: 36, speed: 76,  dmg: 11, r: 16, xp: 2 },
+  tomb:     { hp: 109, speed: 16, dmg: 16, r: 24, xp: 5 },
+  vampbat:  { hp: 18, speed: 104, dmg: 10, r: 14, xp: 2 },
+  comet:    { hp: 16, speed: 92,  dmg: 12, r: 15, xp: 2 },
+  voideye:  { hp: 55, speed: 46,  dmg: 11, r: 18, xp: 3 },
+  starguard:{ hp: 110, speed: 48, dmg: 16, r: 22, xp: 4 },
+  boss:     { hp: 2600, speed: 42, dmg: 26, r: 52, xp: 50 }
 };
 
 /* ---------------- 輸入 ---------------- */
 var keys = {};
 window.addEventListener("keydown", function (e) {
   var k = e.key.toLowerCase();
+  var tag = e.target && e.target.tagName;
+  var typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable);
+  if (typing) return;
   keys[k] = true;
   if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(k) >= 0) e.preventDefault();
-  if (k === "p" || k === "escape") togglePause();
-  if (k === "h") toggleHelp();
-  if (k === " " && !e.repeat) tryDash();
+  /* v6 空白衝刺、P/Q/Esc 暫停；升級/選單/面板開啟時不觸發，確認中 Esc 等於繼續遊戲 */
+  var panelOpen = document.querySelector(".svpanel.on") || ($("devGate") && $("devGate").style.display === "block");
+  if (k === " " && !panelOpen && G.state === "playing") tryDash();
+  else if ((k === "p" || k === "q" || k === "escape") && !panelOpen && (G.state === "playing" || G.state === "paused")) togglePause();
+  else if (k === "escape" && !panelOpen && G.state === "confirm") cancelConfirm();
   if (k === "m") toggleMute();
   if (G.state === "levelup" && (k === "1" || k === "2" || k === "3")) pickChoice(parseInt(k, 10) - 1);
 });
 window.addEventListener("keyup", function (e) { keys[e.key.toLowerCase()] = false; });
-/* 右鍵鎖住 */
-/* 玩遊戲按右鍵不能跳出瀏覽器選單，不然會打斷走位 */
-/* 攔在 document 層，整頁都有效，左鍵和鍵盤不受影響 */
-document.addEventListener("contextmenu", function (e) {
-  e.preventDefault();
-});
 
 var joy = { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
 canvas.addEventListener("pointerdown", function (e) {
@@ -483,14 +611,14 @@ function spawnEnemy(type) {
   var p = G.player, base = ENEMY_TYPES[type];
   var ang = Math.random() * Math.PI * 2;
   var dist = Math.hypot(W, H) / 2 + 60 + Math.random() * 80;
-  var scale = 1 + (G.time / 60) * 0.38;              /* 每分鐘變強 */
-  var speedScale = 1 + Math.min(0.35, G.time / 900);
+  var scale = (1 + (G.time / 60) * 0.38) * curMap().hpMul;
+  var speedScale = (1 + Math.min(0.35, G.time / 900)) * curMap().spdMul;
   var e = {
     type: type, x: p.x + Math.cos(ang) * dist, y: p.y + Math.sin(ang) * dist,
     r: base.r, hp: base.hp * scale, maxHp: base.hp * scale,
     speed: base.speed * speedScale * (0.9 + Math.random() * 0.2),
     dmg: base.dmg * (1 + G.time / 240), xp: base.xp,
-    phase: Math.random() * Math.PI * 2, flash: 0, orbCd: 0, kx: 0, ky: 0, dead: false
+    phase: Math.random() * Math.PI * 2, flash: 0, orbCd: 0, kx: 0, ky: 0, dead: false, actT: 1 + Math.random() * 2, dashT: 0, dashX: 0, dashY: 0, fuse: 0, faceA: 0, kind: "", poisonUntil: 0
   };
   G.enemies.push(e);
   return e;
@@ -500,46 +628,70 @@ function spawnBoss() {
   var b = spawnEnemy("boss");
   var p = G.player, ang = Math.random() * Math.PI * 2, dist = Math.max(W, H) * 0.62;
   b.x = p.x + Math.cos(ang) * dist; b.y = p.y + Math.sin(ang) * dist;
-  b.hp = b.maxHp = ENEMY_TYPES.boss.hp; b.dmg = ENEMY_TYPES.boss.dmg; b.speed = ENEMY_TYPES.boss.speed;
+  b.kind = "boss" + curMap().id;
+  b.hp = b.maxHp = curMap().bossHp; b.dmg = ENEMY_TYPES.boss.dmg + (curMap().id - 1) * 2; b.speed = ENEMY_TYPES.boss.speed * curMap().spdMul;
+  b.actT = 3;
   G.boss = b;
   $("bossbar").classList.add("on");
-  $("timerSub").textContent = "擊敗森林魔像！";
-  addText(p.x, p.y - 90, "🌳 森林魔像現身！", "#ffd9a0", 26);
+  $("bossname").textContent = curMap().bossIcon + " " + curMap().bossName;
+  $("timerSub").textContent = "擊敗" + curMap().bossName + "！";
+  addText(p.x, p.y - 90, curMap().bossIcon + " " + curMap().bossName + "現身！", "#ffd9a0", 26);
   G.shake = 14; AudioSys.boss();
 }
+/* v6 菁英怪：每張地圖的大怪，場上最多一支，死了隔一段時間才出下一支 */
+var ELITE_TYPES = { 1:"skeleton", 2:"icebeast", 3:"obsidian", 4:"crab", 5:"tomb", 6:"starguard" };
+function eliteType() { return ELITE_TYPES[curMap().id]; }
+function regularTypes() { return curMap().types.filter(function(x){ return x !== eliteType(); }); }
+function eliteAlive() { return G.enemies.some(function(e){ return !e.dead && e.type === eliteType(); }); }
+/* v13 出怪預設寫入使用者實測值 x3.2／上限30；DEV 滑桿仍可即時調整，cap 0=自動公式、10~60=覆寫上限；滑桿值只存記憶體，重新整理還原 x3.2／30 */
+var DEV_SPAWN = { speed: 3.2, cap: 30 };
 function updateSpawning(dt) {
+  if (!G.bossSpawned) {
+    if (G.timers.elite === undefined) G.timers.elite = 60;
+    if (!eliteAlive()) {
+      G.timers.elite -= dt;
+      if (G.timers.elite <= 0) {
+        spawnEnemy(eliteType()); G.timers.elite = 25;
+        /* v10 菁英提示：出現跳字＋警示音，避免混在怪堆沒注意 */
+        G._eliteBannerAt = G.time;
+        addText(G.player.x, G.player.y - 90, "⚠️ 菁英怪出現！", "#ffd54f", 24);
+        AudioSys.sweep(880, 440, 0.35, "square", 0.08);
+      }
+    }
+  }
   if (G.bossSpawned) {
     G.timers.bossMinion -= dt;
-    if (G.timers.bossMinion <= 0 && G.enemies.length < 90) {
-      G.timers.bossMinion = 5;
-      for (var i = 0; i < 4; i++) spawnEnemy(Math.random() < 0.5 ? "slime" : "goblin");
+    if (G.timers.bossMinion <= 0 && G.enemies.length < 40) {
+      G.timers.bossMinion = 6;
+      var rt = regularTypes(); for (var i = 0; i < 2; i++) spawnEnemy(rt[Math.random() < (curMap().id === 6 ? 0.75 : 0.6) ? 0 : rt.length - 1]); /* v19 地圖6 虛空眼比例 40%→25%，其他地圖不變 */
     }
     return;
   }
   G.timers.spawn -= dt;
   if (G.timers.spawn > 0) return;
   var t = G.time;
-  G.timers.spawn = clamp(1.15 - t * 0.0032, 0.28, 1.15);
-  var batch = 1 + Math.floor(t / 55) + (Math.random() < 0.4 ? 1 : 0);
-  var cap = 60 + Math.floor(t / 2.2);
-  for (var i = 0; i < batch && G.enemies.length < Math.min(cap, 210); i++) {
-    var r = Math.random(), type = "slime";
-    if (t >= 180) type = r < 0.45 ? "slime" : r < 0.78 ? "goblin" : "skeleton";
-    else if (t >= 60) type = r < 0.62 ? "slime" : "goblin";
+  /* v9 休閒出怪：為什麼=怪海太吵、定位休閒；間隔約加倍、批次與場上上限壓低，滿場停出；測法=模擬5分鐘出怪總量與場上隻數 */
+  /* v11 開局補怪：前30秒間隔1.2秒，之後回休閒公式；為什麼=開局太空等怪；測法=模擬前30秒出怪數 */
+  G.timers.spawn = (t < 30 ? 1.2 : clamp(2.2 - t * 0.004, 0.9, 2.2)) * (curMap().spawnMul || 1) / DEV_SPAWN.speed;
+  var batch = Math.min(3, 1 + Math.floor(t / 90));
+  var cap = DEV_SPAWN.cap > 0 ? DEV_SPAWN.cap : Math.min(32, 22 + Math.floor(t / 30));
+  for (var i = 0; i < batch && G.enemies.length < cap; i++) {
+    var r = Math.random(), mt = regularTypes(), type = mt[0];
+    if (t >= 60) type = r < (curMap().id === 6 ? 0.75 : 0.6) ? mt[0] : mt[mt.length - 1]; /* v19 地圖6 虛空眼 25% */
     spawnEnemy(type);
   }
   /* 怪潮事件：每分鐘一次包圍圈 */
-  if (t > 30 && Math.floor(t) % 40 === 0 && !G._waveAt) {
+  if (t > 30 && Math.floor(t) % 60 === 0 && !G._waveAt) {
     G._waveAt = Math.floor(t);
-    var n = 10 + Math.floor(t / 12), p = G.player, dist = Math.hypot(W, H) / 2 + 70;
+    var n = Math.min(12, 6 + Math.floor(t / 30)), p = G.player, dist = Math.hypot(W, H) / 2 + 70; /* v9 怪潮縮小 */
     for (var j = 0; j < n; j++) {
-      var e = spawnEnemy(t >= 120 && j % 4 === 0 ? "goblin" : "slime");
+      var wt = regularTypes(); var e = spawnEnemy(t >= 120 && j % 4 === 0 ? wt[wt.length - 1] : wt[0]);
       var a = (j / n) * Math.PI * 2;
       e.x = p.x + Math.cos(a) * dist; e.y = p.y + Math.sin(a) * dist;
     }
     addText(p.x, p.y - 80, "怪潮來襲！", "#ffab91", 24);
   }
-  if (Math.floor(t) % 40 !== 0) G._waveAt = 0;
+  if (Math.floor(t) % 60 !== 0) G._waveAt = 0;
 }
 
 /* ---------------- 戰鬥 ---------------- */
@@ -553,24 +705,82 @@ function nearestEnemy(x, y, maxDist, exclude) {
   }
   return best;
 }
-function damageEnemy(e, dmg, kx, ky) {
+/* v3 正面減傷：星芒守衛/螃蟹只怕側背，來源方向與面向夾角小就減傷 */
+function frontalMul(e, sx, sy) {
+  if (e.type !== "starguard" && e.type !== "crab") return 1;
+  if (typeof sx !== "number") { sx = G.player.x; sy = G.player.y; }
+  var a = Math.atan2(sy - e.y, sx - e.x), d = a - e.faceA;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  if (Math.abs(d) > 1.05) return 1;
+  return e.type === "starguard" ? 0.3 : 0.5;
+}
+function hurtPlayer(dmg, source) {
+  var p = G.player;
+  if (G.state !== "playing" || p.hurtCd > 0 || p.dashT > 0) return false; /* v6 衝刺無敵幀 */
+  p.hurtCd = 0.45;
+  p.hp -= dmg;
+  /* v14 AI測試受傷來源統計：只在全自動測試期間記錄，不影響一般遊玩 */
+  if (typeof AI_TEST !== "undefined" && AI_TEST.active && AI_TEST.current) aiTestTrackDamage(source || "other", dmg);
+  G.flashRed = 0.35; G.shake = Math.max(G.shake, 6);
+  addText(p.x, p.y - 34, "-" + Math.round(dmg), "#ff8a80", 17);
+  AudioSys.hurt();
+  if (p.hp <= 0) { p.hp = 0; loseGame(); }
+  return true;
+}
+function damageEnemy(e, dmg, kx, ky, sx, sy, quiet, color, src, srcLv) {
   if (e.dead) return;
+  dmg *= frontalMul(e, sx, sy);
+  /* v16 技能輸出統計：只在 AI 全自動測試期間記錄實際傷害（封頂剩餘血量、不計溢傷），一般遊玩零影響 */
+  if (src && typeof AI_TEST !== "undefined" && AI_TEST.active && AI_TEST.current)
+    aiTestTrackSkill(src, srcLv || (G.weapons[src] || 1), Math.min(dmg, Math.max(0, e.hp)));
   e.hp -= dmg; e.flash = 0.09;
   if (e.type !== "boss") { e.kx += kx || 0; e.ky += ky || 0; }
-  addText(e.x + (Math.random() * 16 - 8), e.y - e.r - 4, Math.round(dmg), "#fff9c4", 14);
-  burst(e.x, e.y, 3, "#b9f6ca", 90);
+  if (!quiet) {
+    /* v6 傷害數字分色：毒紫/冰藍/火橘由呼叫端傳入，其餘維持原色 */
+    addText(e.x + (Math.random() * 16 - 8), e.y - e.r - 4, Math.round(dmg), color || "#fff9c4", 14);
+    burst(e.x, e.y, 3, "#b9f6ca", 90);
+  }
   if (e.hp <= 0) killEnemy(e);
+}
+/* v4 怪最密的點：毒液/箭雨瞄準用，只看玩家附近的怪 */
+function densestPoint(maxDist, avoidX, avoidY, avoidR) {
+  var p = G.player, best = null, bestCount = -1;
+  for (var i = 0; i < G.enemies.length; i++) {
+    var e = G.enemies[i];
+    if (e.dead || dist2(p.x, p.y, e.x, e.y) > maxDist * maxDist) continue;
+    if (avoidR && dist2(avoidX, avoidY, e.x, e.y) < avoidR * avoidR) continue;
+    var count = 0;
+    for (var j = 0; j < G.enemies.length; j++) {
+      var o = G.enemies[j];
+      if (!o.dead && dist2(e.x, e.y, o.x, o.y) < 130 * 130) count++;
+    }
+    if (count > bestCount) { bestCount = count; best = { x: e.x, y: e.y, count: count }; }
+  }
+  return best;
 }
 function killEnemy(e) {
   e.dead = true; G.kills++;
-  var colors = { slime: "#69f0ae", goblin: "#aed581", skeleton: "#eceff1", boss: "#ffcc80" };
-  burst(e.x, e.y, e.type === "boss" ? 70 : 24, colors[e.type], e.type === "boss" ? 320 : 170);
+  var colors = { slime: "#69f0ae", goblin: "#aed581", skeleton: "#eceff1", boss: "#ffcc80",
+    snowball: "#e1f5fe", icebeast: "#81d4fa", frostbat: "#b3e5fc", lavaworm: "#ff7043",
+    lavaworm_s: "#ffab91", spark: "#ffd54f", obsidian: "#90a4ae", jelly: "#ce93d8",
+    crab: "#ff8a65", squid: "#ba68c8", ghost: "#cfd8dc", tomb: "#b0bec5",
+    vampbat: "#ef9a9a", comet: "#ffe082", voideye: "#b39ddb", starguard: "#ffd54f" };
+  burst(e.x, e.y, e.type === "boss" ? 70 : 12, colors[e.type] || "#fff", e.type === "boss" ? 320 : 170);
+  /* v3 熔岩蟲分裂：死後生兩隻小蟲 */
+  if (e.type === "lavaworm") {
+    for (var si = 0; si < 2; si++) {
+      var sm = spawnEnemy("lavaworm_s");
+      sm.x = e.x + (si ? 22 : -22); sm.y = e.y + (si ? -14 : 14);
+    }
+  }
   AudioSys.kill();
   if (e.type === "boss") { winGame(); return; }
   dropGem(e.x, e.y, e.xp);
   if (Math.random() < 0.012 && G.hearts.length < 3) G.hearts.push({ x: e.x, y: e.y, phase: Math.random() * 6 });
 }
 function dropGem(x, y, val) {
+  val = Math.round(val * 1.8 * 10) / 10; /* v9 經驗補償：怪變少、每顆寶石價值x1.8維持升級節奏（Boss不掉寶石不受影響） */
   if (G.gems.length > 340) { G.gems[0].val += val; return; }
   G.gems.push({ x: x + (Math.random() * 14 - 7), y: y + (Math.random() * 14 - 7), val: val, vx: 0, vy: 0, phase: Math.random() * 6 });
 }
@@ -600,32 +810,50 @@ function updateWeapons(dt) {
           var baseA = Math.atan2(target.y - p.y, target.x - p.x) + spread;
           G.projectiles.push({
             x: p.x, y: p.y - 10, vx: Math.cos(baseA) * 330, vy: Math.sin(baseA) * 330,
-            target: target, dmg: MISSILE[ml].dmg * p.atkMul, life: 2.2, pierce: 2, hit: []
+            target: target, dmg: MISSILE[ml].dmg * p.atkMul, life: 2.2, lv: ml
           });
         }
         AudioSys.shoot();
       } else G.timers.missile = 0.08;
     }
   }
-  /* 環繞寶珠 */
+  /* v17 環射星彈：每波朝全方向均勻射出一圈，起始角度逐波旋轉避免固定缺口；
+     星彈穿透命中（同一顆同一隻只打一次），飛滿射程 400 或穿透用完消失 */
   var ol = G.weapons.orb;
   if (ol > 0) {
-    G.orbAngle += ORB[ol].rot * dt;
-    for (var k = 0; k < ORB[ol].n; k++) {
-      var a = G.orbAngle + k * Math.PI * 2 / ORB[ol].n;
-      var ox = p.x + Math.cos(a) * ORB[ol].rad, oy = p.y + Math.sin(a) * ORB[ol].rad;
-      for (var j = 0; j < G.enemies.length; j++) {
-        var e = G.enemies[j];
-        if (e.dead || G.time < e.orbCd) continue;
-        var rr = e.r + 15;
-        if (dist2(ox, oy, e.x, e.y) < rr * rr) {
-          e.orbCd = G.time + 0.38;
-          var dx = e.x - p.x, dy = e.y - p.y, l = Math.hypot(dx, dy) || 1;
-          damageEnemy(e, ORB[ol].dmg * p.atkMul, dx / l * 342, dy / l * 342);
+    G.timers.orb -= dt;
+    if (G.timers.orb <= 0) {
+      if (nearestEnemy(p.x, p.y, 460)) {
+        G.timers.orb = ORB[ol].cd;
+        G.orbAngle += 0.37;
+        for (var k = 0; k < ORB[ol].n; k++) {
+          var a = G.orbAngle + k * Math.PI * 2 / ORB[ol].n;
+          G.stars.push({ x: p.x, y: p.y - 10, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480,
+            dmg: ORB[ol].dmg * p.atkMul, pierce: ORB[ol].pierce, dist: 0, hitList: [], ang: a, lv: ol });
+        }
+        AudioSys.shoot();
+      } else G.timers.orb = 0.12;
+    }
+  }
+  for (var si = G.stars.length - 1; si >= 0; si--) {
+    var st = G.stars[si];
+    st.x += st.vx * dt; st.y += st.vy * dt; st.dist += 480 * dt; st.ang += dt * 14;
+    var starGone = st.dist >= 400;
+    if (!starGone) {
+      for (var sj = 0; sj < G.enemies.length; sj++) {
+        var se = G.enemies[sj];
+        if (se.dead || st.hitList.indexOf(se) >= 0) continue;
+        var srr = se.r + 9;
+        if (dist2(st.x, st.y, se.x, se.y) < srr * srr) {
+          st.hitList.push(se);
+          damageEnemy(se, st.dmg, st.vx / 480 * 150, st.vy / 480 * 150, st.x, st.y, false, null, "orb", st.lv);
           AudioSys.hit();
+          st.pierce--;
+          if (st.pierce <= 0) { starGone = true; break; }
         }
       }
     }
+    if (starGone) G.stars.splice(si, 1);
   }
   /* 閃電鏈 */
   var bl = G.weapons.lightning;
@@ -639,13 +867,194 @@ function updateWeapons(dt) {
         while (cur && hitList.length < BOLT[bl].n) {
           hitList.push(cur);
           G.bolts.push({ x1: from.x, y1: from.y, x2: cur.x, y2: cur.y, life: 0.16 });
-          damageEnemy(cur, BOLT[bl].dmg * p.atkMul, 0, 0);
+          damageEnemy(cur, BOLT[bl].dmg * p.atkMul, 0, 0, from.x, from.y, false, null, "lightning", bl);
           from = cur;
           cur = nearestEnemy(cur.x, cur.y, 190, hitList);
         }
         AudioSys.zap();
       } else G.timers.lightning = 0.15;
     }
+  }
+  /* v4 毒液炸彈：丟向怪最密處，落地留毒液持續扣血 */
+  var pl = G.weapons.poison;
+  if (pl > 0) {
+    G.timers.poison -= dt;
+    if (G.timers.poison <= 0) {
+      var spot = densestPoint(640);
+      if (spot) {
+        G.timers.poison = POISON[pl].cd;
+        G.lobs.push({ sx: p.x, sy: p.y - 18, tx: spot.x, ty: spot.y, t: 0, dur: 0.45,
+          rad: POISON[pl].rad, puddleDur: POISON[pl].dur, dps: POISON[pl].dps * p.atkMul, burstDmg: POISON[pl].burst * p.atkMul, lv: pl });
+        if (POISON[pl].n > 1) {
+          var spot2 = densestPoint(640, spot.x, spot.y, 170) ||
+            { x: spot.x + 150, y: spot.y + 60 };
+          G.lobs.push({ sx: p.x, sy: p.y - 18, tx: spot2.x, ty: spot2.y, t: -0.14, dur: 0.45,
+            rad: POISON[pl].rad, puddleDur: POISON[pl].dur, dps: POISON[pl].dps * p.atkMul, burstDmg: POISON[pl].burst * p.atkMul, lv: pl });
+        }
+        AudioSys.sweep(520, 240, 0.2, "sine", 0.05);
+      } else G.timers.poison = 0.2;
+    }
+  }
+  for (var li = G.lobs.length - 1; li >= 0; li--) {
+    var lob = G.lobs[li];
+    lob.t += dt;
+    if (lob.t >= lob.dur) {
+      G.lobs.splice(li, 1);
+      G.puddles.push({ x: lob.tx, y: lob.ty, r: lob.rad, life: lob.puddleDur, maxLife: lob.puddleDur, dps: lob.dps, lv: lob.lv });
+      /* v5 毒瓶落地先爆一下：範圍直接傷害＋中毒變色 */
+      var burstTargets = G.enemies.slice();
+      for (var bi = 0; bi < burstTargets.length; bi++) {
+        var be = burstTargets[bi];
+        if (!be.dead && dist2(lob.tx, lob.ty, be.x, be.y) <= (lob.rad + be.r * 0.5) * (lob.rad + be.r * 0.5)) {
+          be.poisonUntil = G.time + 0.8;
+          damageEnemy(be, lob.burstDmg || 0, 0, 0, lob.tx, lob.ty, false, "#ce93d8", "poison", lob.lv);
+        }
+      }
+      burst(lob.tx, lob.ty, 22, "#aeea00", 190);
+      AudioSys.noise(0.12, 0.06, 700);
+    }
+  }
+  for (var pi = G.puddles.length - 1; pi >= 0; pi--) {
+    var pud = G.puddles[pi];
+    pud.life -= dt;
+    if (pud.life <= 0) { G.puddles.splice(pi, 1); continue; }
+    var pudTargets = G.enemies.slice();
+    for (var pj = 0; pj < pudTargets.length; pj++) {
+      var pe = pudTargets[pj];
+      if (!pe.dead && dist2(pud.x, pud.y, pe.x, pe.y) <= (pud.r + pe.r * 0.5) * (pud.r + pe.r * 0.5)) {
+        pe.poisonUntil = G.time + 0.6; /* v5 中毒變綠＋冒泡，離開毒液短暫殘留 */
+        damageEnemy(pe, pud.dps * dt, 0, 0, pud.x, pud.y, true, null, "poison", pud.lv);
+        if (!pe.dead) { /* v6 中毒持續傷害累積跳紫色數字，避免每幀洗版 */
+          pe._poisonShow = (pe._poisonShow || 0) + pud.dps * dt;
+          if (pe._poisonShow >= 6) {
+            addText(pe.x + (Math.random() * 16 - 8), pe.y - pe.r - 4, Math.round(pe._poisonShow), "#ce93d8", 14);
+            pe._poisonShow = 0;
+          }
+        }
+      }
+    }
+  }
+  /* v5 回旋星刃：朝怪最密方向丟出，穿透去回各打一次 */
+  var bgl = G.weapons.boomerang;
+  if (bgl > 0) {
+    G.timers.boomerang -= dt;
+    if (G.timers.boomerang <= 0) {
+      var bspot = densestPoint(600);
+      var bnear = bspot ? null : nearestEnemy(p.x, p.y, 600);
+      var btx = bspot ? bspot.x : bnear ? bnear.x : 0, bty = bspot ? bspot.y : bnear ? bnear.y : 0;
+      if (bspot || bnear) {
+        G.timers.boomerang = BOOMERANG[bgl].cd;
+        var baseAng = Math.atan2(bty - p.y, btx - p.x);
+        for (var bg = 0; bg < BOOMERANG[bgl].n; bg++) {
+          var bang = baseAng + (bg - (BOOMERANG[bgl].n - 1) / 2) * 0.3;
+          G.blades.push({ x: p.x, y: p.y - 10, vx: Math.cos(bang) * 540, vy: Math.sin(bang) * 540,
+            phase: "out", dist: 0, range: BOOMERANG[bgl].range, dmg: BOOMERANG[bgl].dmg * p.atkMul,
+            hitOut: [], hitBack: [], angle: 0, lv: bgl });
+        }
+        AudioSys.sweep(900, 1600, 0.16, "triangle", 0.05);
+      } else G.timers.boomerang = 0.15;
+    }
+  }
+  for (var bdi = G.blades.length - 1; bdi >= 0; bdi--) {
+    var bd = G.blades[bdi];
+    bd.angle += dt * 20;
+    if (bd.phase === "out") {
+      bd.x += bd.vx * dt; bd.y += bd.vy * dt; bd.dist += 540 * dt;
+      if (bd.dist >= bd.range) bd.phase = "back";
+    } else {
+      var bdx = p.x - bd.x, bdy = (p.y - 10) - bd.y, bl2 = Math.hypot(bdx, bdy) || 1;
+      bd.vx = bdx / bl2 * 640; bd.vy = bdy / bl2 * 640;
+      bd.x += bd.vx * dt; bd.y += bd.vy * dt;
+      if (bl2 < 30) { G.blades.splice(bdi, 1); continue; }
+    }
+    var legList = bd.phase === "out" ? bd.hitOut : bd.hitBack;
+    var bladeTargets = G.enemies.slice();
+    for (var bt = 0; bt < bladeTargets.length; bt++) {
+      var bte = bladeTargets[bt];
+      if (bte.dead || legList.indexOf(bte) >= 0) continue;
+      var brr = bte.r + 17;
+      if (dist2(bd.x, bd.y, bte.x, bte.y) < brr * brr) {
+        legList.push(bte);
+        damageEnemy(bte, bd.dmg, bd.vx * 0.22, bd.vy * 0.22, bd.x, bd.y, false, null, "boomerang", bd.lv);
+        AudioSys.hit();
+      }
+    }
+  }
+  /* v22 星焰足跡已刪（廢技，武器池剩六種）：以下 flames 生成/傷害/繪製為保留死碼，G.weapons.flame 永遠為0、生成條件 fll>0 永不成立，保留是避免大改戰鬥邏輯改壞其他武器。
+     v7 星焰足跡間歇循環（歷史）：燃燒4秒移動留火，之後冷卻（Lv1 4秒→Lv5 2秒）移動不生火；單團火仍固定4秒 */
+  var fll = G.weapons.flame;
+  if (fll > 0) {
+    p.flamePhaseT -= dt;
+    if (p.flamePhaseT <= 0) {
+      if (p.flamePhase === "burn") { p.flamePhase = "cool"; p.flamePhaseT = FLAME[fll].cd; p.flameX = null; p.flameY = null; }
+      else { p.flamePhase = "burn"; p.flamePhaseT = 4; p.flameX = null; p.flameY = null; }
+    }
+  }
+  if (fll > 0 && p.flamePhase === "burn" && (p.moving || p.dashT > 0)) {
+    if (p.flameX === null || Math.hypot(p.x - p.flameX, p.y - p.flameY) >= 34) {
+      p.flameX = p.x; p.flameY = p.y;
+      G.flames.push({ x: p.x, y: p.y, r: FLAME[fll].rad, life: FLAME[fll].dur, maxLife: FLAME[fll].dur, dps: FLAME[fll].dps * p.atkMul, lv: fll });
+      if (G.flames.length > 90) G.flames.shift(); /* 效能上限：最舊的先消失 */
+    }
+  }
+  for (var fli = G.flames.length - 1; fli >= 0; fli--) {
+    var flp = G.flames[fli];
+    flp.life -= dt;
+    if (flp.life <= 0) { G.flames.splice(fli, 1); continue; }
+    var flameTargets = G.enemies.slice();
+    for (var flj = 0; flj < flameTargets.length; flj++) {
+      var fle = flameTargets[flj];
+      if (!fle.dead && dist2(flp.x, flp.y, fle.x, fle.y) <= (flp.r + fle.r * 0.5) * (flp.r + fle.r * 0.5)) {
+        damageEnemy(fle, flp.dps * dt, 0, 0, flp.x, flp.y, true, null, "flame", flp.lv);
+        if (!fle.dead) {
+          fle._flameShow = (fle._flameShow || 0) + flp.dps * dt;
+          if (fle._flameShow >= 6) {
+            addText(fle.x + (Math.random() * 16 - 8), fle.y - fle.r - 4, Math.round(fle._flameShow), "#ffb74d", 14);
+            fle._flameShow = 0;
+          }
+        }
+      }
+    }
+  }
+  /* v4 星芒箭雨：星箭落向怪最密處，範圍傷害 */
+  var ml2 = G.weapons.meteor;
+  if (ml2 > 0) {
+    G.timers.meteor -= dt;
+    if (G.timers.meteor <= 0) {
+      var mspot = densestPoint(640);
+      if (mspot) {
+        G.timers.meteor = METEOR[ml2].cd;
+        for (var mi = 0; mi < METEOR[ml2].n; mi++) {
+          var ma = Math.random() * Math.PI * 2, mr = Math.random() * METEOR[ml2].rad * 0.95;
+          G.meteors.push({ x: mspot.x + Math.cos(ma) * mr, y: mspot.y + Math.sin(ma) * mr,
+            delay: mi * 0.09, fall: 0.32, t: 0, dmg: METEOR[ml2].dmg * p.atkMul, rad: METEOR[ml2].rad, hit: false, lv: ml2 });
+        }
+      } else G.timers.meteor = 0.2;
+    }
+  }
+  for (var mj = G.meteors.length - 1; mj >= 0; mj--) {
+    var met = G.meteors[mj];
+    if (met.delay > 0) { met.delay -= dt; continue; }
+    met.t += dt;
+    if (!met.hit && met.t >= met.fall) {
+      met.hit = true;
+      G.rings.push({ x: met.x, y: met.y, r: 8, maxR: met.rad, life: 0.3, max: 0.3, kind: "meteor" });
+      burst(met.x, met.y, 12, "#ffe082", 190);
+      var metTargets = G.enemies.slice();
+      for (var mk = 0; mk < metTargets.length; mk++) {
+        var me = metTargets[mk];
+        if (!me.dead && dist2(met.x, met.y, me.x, me.y) <= (met.rad + me.r * 0.5) * (met.rad + me.r * 0.5))
+          damageEnemy(me, met.dmg, 0, 0, met.x, met.y - 120, false, null, "meteor", met.lv);
+      }
+      AudioSys.noise(0.1, 0.05, 1600);
+    }
+    if (met.t >= met.fall + 0.05) G.meteors.splice(mj, 1);
+  }
+  for (var ri = G.rings.length - 1; ri >= 0; ri--) {
+    var ring = G.rings[ri];
+    ring.life -= dt;
+    ring.r = ring.maxR * (1 - Math.max(0, ring.life) / ring.max);
+    if (ring.life <= 0) G.rings.splice(ri, 1);
   }
   /* 飛彈飛行 */
   for (var i2 = G.projectiles.length - 1; i2 >= 0; i2--) {
@@ -668,16 +1077,14 @@ function updateWeapons(dt) {
     for (var j2 = 0; j2 < G.enemies.length; j2++) {
       var e2 = G.enemies[j2];
       if (e2.dead) continue;
-      if (pr.hit.indexOf(e2) >= 0) continue;
       var rr2 = e2.r + 8;
       if (dist2(pr.x, pr.y, e2.x, e2.y) < rr2 * rr2) { hitE = e2; break; }
     }
     if (hitE) {
       var l2 = Math.hypot(pr.vx, pr.vy) || 1;
-      damageEnemy(hitE, pr.dmg, pr.vx / l2 * 216, pr.vy / l2 * 216);
+      damageEnemy(hitE, pr.dmg, pr.vx / l2 * 120, pr.vy / l2 * 120, pr.x, pr.y, false, null, "missile", pr.lv);
       AudioSys.hit();
-      pr.hit.push(hitE);
-      if (pr.hit.length >= pr.pierce) G.projectiles.splice(i2, 1);
+      G.projectiles.splice(i2, 1);
     } else if (pr.life <= 0) G.projectiles.splice(i2, 1);
   }
 }
@@ -686,10 +1093,16 @@ function updateWeapons(dt) {
 var UPGRADES = [
   { id: "missile", glyph: "🔮", name: "魔法飛彈", kind: "weapon",
     desc: function (lv) { return lv === 0 ? "自動追蹤最近的敵人" : "飛彈數量／傷害／射速提升"; } },
-  { id: "orb", glyph: "🌀", name: "環繞寶珠", kind: "weapon",
-    desc: function (lv) { return lv === 0 ? "寶珠繞著你旋轉，撞傷靠近的怪物" : "寶珠更多、範圍更大、傷害更高"; } },
+  { id: "orb", glyph: "✨", name: "環射星彈", kind: "weapon",
+    desc: function (lv) { return lv === 0 ? "朝全方向射出一圈星彈，穿透敵群" : "星彈更多、傷害更高、冷卻更短、穿透更多"; } },
   { id: "lightning", glyph: "⚡", name: "閃電鏈", kind: "weapon",
     desc: function (lv) { return lv === 0 ? "定時劈中敵人並跳躍傳導" : "傳導更多目標、傷害更高、冷卻更短"; } },
+  { id: "poison", glyph: "🧪", name: "毒液炸彈", kind: "weapon",
+    desc: function (lv) { return lv === 0 ? "丟毒瓶留一攤毒液，踩到的怪持續中毒" : "毒液更大攤、更毒、留更久"; } },
+  { id: "meteor", glyph: "🌠", name: "星芒箭雨", kind: "weapon",
+    desc: function (lv) { return lv === 0 ? "星箭落向怪最密的地方，範圍傷害" : "星箭更多、傷害更高、冷卻更短"; } },
+  { id: "boomerang", glyph: "🪃", name: "回旋星刃", kind: "weapon",
+    desc: function (lv) { return lv === 0 ? "星刃飛鏢穿透敵群，飛回來再打一次" : "星刃更多、傷害更高、射程更遠"; } },
   { id: "atk", glyph: "✨", name: "魔力強化", kind: "passive", desc: function () { return "所有武器傷害 +15%"; } },
   { id: "speed", glyph: "🍃", name: "疾風之靴", kind: "passive", desc: function () { return "移動速度 +10%，走位更靈活"; } },
   { id: "hp", glyph: "❤️", name: "生命之心", kind: "passive", desc: function () { return "最大生命 +20，並回復 20"; } },
@@ -699,9 +1112,9 @@ var UPGRADES = [
 var currentChoices = [];
 function gainXp(v) {
   var p = G.player;
-  p.xp += v;
+  p.xp += v * SV2.xpMul();
   while (p.xp >= p.xpNext) {
-    p.xp -= p.xpNext; p.level++;
+    p.xp -= p.xpNext; p.level++; SV2.onLevelUp();
     p.xpNext = Math.round(6 + p.level * 4.5 + Math.pow(p.level, 1.6));
     p.pendingLevels++;
   }
@@ -722,7 +1135,7 @@ function openLevelUp() {
   while (currentChoices.length < 3 && copy.length) {
     currentChoices.push(copy.splice((Math.random() * copy.length) | 0, 1)[0]);
   }
-  if (!currentChoices.length) currentChoices = [UPGRADES[7]];
+  if (!currentChoices.length) currentChoices = [UPGRADES[UPGRADES.length - 1]];
   $("levelSub").textContent = "到達 Lv." + G.player.level + "，選擇一項強化（按 1 / 2 / 3 也可以）";
   var box = $("choices"); box.innerHTML = "";
   currentChoices.forEach(function (u, idx) {
@@ -730,12 +1143,17 @@ function openLevelUp() {
     var lvText = u.kind === "heal" ? "立即使用" : lv === 0 ? "新獲得！" : "Lv." + lv + " → Lv." + (lv + 1);
     var btn = document.createElement("button");
     btn.className = "choice";
+    var ownedWeapons = 0;
+    for (var wk in G.weapons) if (G.weapons[wk] > 0) ownedWeapons++;
+    var hintHtml = (u.kind === "weapon" && lv === 0 && ownedWeapons >= 4)
+      ? '<div class="hint">已持有 ' + ownedWeapons + ' 種武器，專精升級通常更強</div>' : "";
     btn.innerHTML = '<span class="glyph">' + u.glyph + '</span><div class="name">' + u.name +
-      '</div><div class="lv">' + lvText + '</div><div class="desc">' + u.desc(lv) + "</div>";
+      '</div><div class="lv">' + lvText + '</div><div class="desc">' + u.desc(lv) + "</div>" + hintHtml;
     btn.addEventListener("click", function () { pickChoice(idx); });
     box.appendChild(btn);
   });
   $("levelup").classList.add("on");
+  aiSchedulePick(); /* v8 AI開啟時0.4秒後自動選 */
 }
 function pickChoice(idx) {
   if (G.state !== "levelup" || !currentChoices[idx]) return;
@@ -752,8 +1170,490 @@ function pickChoice(idx) {
   updateWeaponChips();
   if (p.pendingLevels > 0) { openLevelUp(); return; }
   $("levelup").classList.remove("on");
-  $("help").classList.remove("on");
   G.state = "playing";
+}
+
+
+/* v8 AI 自動操控（僅 DEV 面板開關開啟，玩家說明不提）：為什麼=使用者不擅操作、也方便測平衡；
+   行為=風箏走位避怪＋撿寶石愛心、被包圍自動衝刺、三選一自動選（專精優先）；
+   測法=headless 模擬 AI 移動/衝刺/選技能，實玩看存活與結算 */
+var AIPilot = { on: false, angle: 0, pickTimer: null,
+  human: true, decideT: 0, held: null, target: null, noise: 0, noiseT: 0,
+  greedyT: 0, greedyNext: 25, greedyCount: 0 };
+function aiHumanSet(on) {
+  AIPilot.human = !!on;
+  AIPilot.decideT = 0; AIPilot.held = null; AIPilot.target = null;
+  var btn = document.getElementById("devAIHuman");
+  if (btn) btn.textContent = "🤖 AI 人性模式：" + (AIPilot.human ? "開" : "關");
+  return AIPilot.human;
+}
+function aiHumanResetRun() {
+  AIPilot.decideT = 0; AIPilot.held = null; AIPilot.target = null;
+  AIPilot.noise = 0; AIPilot.noiseT = 0;
+  AIPilot.greedyT = 0; AIPilot.greedyCount = 0;
+  AIPilot.greedyNext = 20 + Math.random() * 15;
+}
+function aiSetOn(on) {
+  AIPilot.on = !!on;
+  var badge = document.getElementById("aiBadge");
+  if (badge) badge.style.display = AIPilot.on ? "block" : "none";
+  var btn = document.getElementById("devAI");
+  if (btn) btn.textContent = "🤖 AI 自動操控：" + (AIPilot.on ? "開" : "關");
+  if (!AIPilot.on && AIPilot.pickTimer) { clearTimeout(AIPilot.pickTimer); AIPilot.pickTimer = null; }
+  return AIPilot.on;
+}
+function aiMoveVector(dt) {
+  if (!AIPilot.human) return aiMoveVectorPerfect(dt);
+  /* v17 人性模式：貪吃排程用遊戲時間 dt（x8 子步進正確），每局上限 3 次 */
+  if (AIPilot.greedyT > 0) AIPilot.greedyT -= dt;
+  else if (AIPilot.greedyCount < 3) {
+    AIPilot.greedyNext -= dt;
+    if (AIPilot.greedyNext <= 0) {
+      AIPilot.greedyT = 1.2; AIPilot.greedyCount++;
+      AIPilot.greedyNext = 20 + Math.random() * 15;
+    }
+  }
+  /* 反應延遲：每 0.2 秒才更新決策，期間沿用上一方向並平滑轉向 */
+  AIPilot.decideT -= dt;
+  if (AIPilot.decideT <= 0 || !AIPilot.target) {
+    AIPilot.decideT = 0.2;
+    var raw = aiMoveVectorPerfect(0.2);
+    /* 走位抖動：每約 0.4 秒換一個 ±8 度內噪聲，不要每幀亂數 */
+    AIPilot.noiseT -= 0.2;
+    if (AIPilot.noiseT <= 0) {
+      AIPilot.noise = (Math.random() * 2 - 1) * 8 * Math.PI / 180;
+      AIPilot.noiseT = 0.4;
+    }
+    var ca = Math.cos(AIPilot.noise), sa = Math.sin(AIPilot.noise);
+    AIPilot.target = { x: raw.x * ca - raw.y * sa, y: raw.x * sa + raw.y * ca };
+    if (!AIPilot.held) AIPilot.held = { x: AIPilot.target.x, y: AIPilot.target.y };
+  }
+  var blend = Math.min(1, dt * 8);
+  AIPilot.held.x += (AIPilot.target.x - AIPilot.held.x) * blend;
+  AIPilot.held.y += (AIPilot.target.y - AIPilot.held.y) * blend;
+  var hl = Math.hypot(AIPilot.held.x, AIPilot.held.y) || 1;
+  return { x: AIPilot.held.x / hl, y: AIPilot.held.y / hl };
+}
+function aiMoveVectorPerfect(dt) {
+  var p = G.player, fx = 0, fy = 0, i, e, dx, dy, d;
+  /* 避怪：越近推力越強，菁英/Boss 加重 */
+  for (i = 0; i < G.enemies.length; i++) {
+    e = G.enemies[i];
+    if (e.dead) continue;
+    dx = p.x - e.x; dy = p.y - e.y; d = Math.hypot(dx, dy) || 1;
+    var range = 300;
+    if (d < range) {
+      var w = Math.pow(1 - d / range, 2) * 3.2;
+      if (e.type === eliteType()) w *= 1.8;
+      if (e.type === "boss") w *= 2.4;
+      fx += dx / d * w; fy += dy / d * w;
+    }
+  }
+  /* 避危害區與敵彈 */
+  for (i = 0; i < G.hazards.length; i++) {
+    var hz = G.hazards[i];
+    if (hz.kind === "ice") continue;
+    dx = p.x - hz.x; dy = p.y - hz.y; d = Math.hypot(dx, dy) || 1;
+    if (d < hz.r + 70) { fx += dx / d * 1.6; fy += dy / d * 1.6; }
+  }
+  for (i = 0; i < G.eproj.length; i++) {
+    var ep = G.eproj[i];
+    dx = p.x - ep.x; dy = p.y - ep.y; d = Math.hypot(dx, dy) || 1;
+    if (d < 150) { fx += -ep.vy / 235 * 1.2 + dx / d * 0.5; fy += ep.vx / 235 * 1.2 + dy / d * 0.5; }
+  }
+  for (i = 0; i < G.inks.length; i++) {
+    dx = p.x - G.inks[i].x; dy = p.y - G.inks[i].y; d = Math.hypot(dx, dy) || 1;
+    if (d < G.inks[i].r + 40) { fx += dx / d * 0.8; fy += dy / d * 0.8; }
+  }
+  /* 撿取：愛心（血低優先）＞經驗寶石（近的優先） */
+  var hpRatio = p.hp / p.maxHp, best = null, bestScore = -1;
+  for (i = 0; i < G.hearts.length; i++) {
+    dx = G.hearts[i].x - p.x; dy = G.hearts[i].y - p.y; d = Math.hypot(dx, dy) || 1;
+    var hs = (hpRatio < 0.6 ? 2.2 : 0.35) * 320 / (d + 80);
+    if (hs > bestScore) { bestScore = hs; best = { x: dx / d, y: dy / d, w: hs }; }
+  }
+  for (i = 0; i < G.gems.length; i++) {
+    dx = G.gems[i].x - p.x; dy = G.gems[i].y - p.y; d = Math.hypot(dx, dy) || 1;
+    if (d > 620) continue;
+    var gs = (0.85 * 320 / (d + 80) + Math.min(0.4, (G.gems[i].val || 1) * 0.03)) * (AIPilot.human && AIPilot.greedyT > 0 ? 3 : 1); /* v17 貪吃：寶石吸引 x3 */
+    if (gs > bestScore) { bestScore = gs; best = { x: dx / d, y: dy / d, w: gs }; }
+  }
+  if (best) { fx += best.x * best.w; fy += best.y * best.w; }
+  /* 繞圈基底：沒事也保持移動、慢慢轉向，避免站著被圍 */
+  AIPilot.angle += dt * 0.55;
+  fx += Math.cos(AIPilot.angle) * 0.55;
+  fy += Math.sin(AIPilot.angle) * 0.55;
+  var fl = Math.hypot(fx, fy) || 1;
+  return { x: fx / fl, y: fy / fl };
+}
+function aiMaybeDash(mv) {
+  var p = G.player;
+  if (p.dashCd > 0 || p.dashT > 0) return false;
+  var close = 0, veryClose = 0;
+  for (var i = 0; i < G.enemies.length; i++) {
+    var e = G.enemies[i];
+    if (e.dead) continue;
+    var d = Math.hypot(p.x - e.x, p.y - e.y);
+    if (d < 120) close++;
+    if (d < 72) veryClose++;
+  }
+  var hpRatio = p.hp / p.maxHp;
+  if (veryClose >= 3 || close >= 7 || (hpRatio < 0.35 && close >= 2)) return tryDash(mv);
+  return false;
+}
+function aiPickIndex() {
+  var p = G.player, owned = 0, k;
+  for (k in G.weapons) if (G.weapons[k] > 0) owned++;
+  var passOrder = { atk: 0, speed: 1, hp: 2, pickup: 3 };
+  var bestIdx = 0, bestScore = -Infinity;
+  for (var i = 0; i < currentChoices.length; i++) {
+    var u = currentChoices[i], score = 0;
+    if (u.kind === "heal") score = p.hp / p.maxHp < 0.35 ? 1000 : 1;
+    else if (u.kind === "weapon") {
+      var lv = G.weapons[u.id];
+      if (lv > 0) score = 500 + lv * 10; /* 專精：已持有未滿先補，等級高優先 */
+      else score = owned < 4 ? 300 : 40; /* 武器不到4種才拿新的 */
+    } else if (u.kind === "passive") score = 200 - (passOrder[u.id] === undefined ? 9 : passOrder[u.id]) * 10;
+    if (score > bestScore) { bestScore = score; bestIdx = i; }
+  }
+  return bestIdx;
+}
+function aiSchedulePick() {
+  if (!AIPilot.on) return;
+  if (AIPilot.pickTimer) clearTimeout(AIPilot.pickTimer);
+  var snapshot = currentChoices;
+  AIPilot.pickTimer = setTimeout(function () {
+    AIPilot.pickTimer = null;
+    if (AIPilot.on && G.state === "levelup" && currentChoices === snapshot) pickChoice(aiPickIndex());
+  }, 400);
+}
+
+/* v13 AI 全自動測試（與 v8 AI 自動操控分開，操控開關保留不變）：
+   為什麼=使用者逐張手測出怪太累，改由 AI 自己連跑勾選地圖並統計；
+   行為=複選地圖依序自動開局、AI 走位與選技能、x1/x2/x4/x8 子步進加速、每10秒記錄場上怪數；
+   存檔保護=測試期間 SV2 抑制結算/每日/成就/解鎖，selectedMap 不改、結束回標題；
+   測法=headless 驗子步數/報告格式/抑制旗標，實玩勾選地圖跑完複製報告 */
+/* v20 連續測試：每張勾選地圖各跑指定次數（1/3/5/10，v21起預設1、地圖預設不勾選），死亡不中斷佇列；
+   強制中斷先確認，進行中該場標數據不完整且不計入彙總，未執行場次標明 */
+var AI_TEST = { active: false, queue: [], index: 0, speed: 8, repeat: 3, total: 0, unexecuted: 0, stoppedEarly: false, records: [], current: null, report: "", savedSelectedMap: 1 };
+function aiTestStepCount(dt, speed) {
+  return Math.max(1, Math.ceil(dt * speed / (1 / 60)));
+}
+function aiTestAliveCount() {
+  var n = 0;
+  for (var i = 0; i < G.enemies.length; i++) if (!G.enemies[i].dead) n++;
+  return n;
+}
+function aiTestMinuteAverages(samples) {
+  var buckets = {}, order = [];
+  (samples || []).forEach(function (sm) {
+    var m = Math.floor(sm.t / 60);
+    if (!buckets[m]) { buckets[m] = { sum: 0, n: 0 }; order.push(m); }
+    buckets[m].sum += sm.count; buckets[m].n++;
+  });
+  order.sort(function (a, b) { return a - b; });
+  return order.map(function (m) {
+    return { minute: m, avg: Math.round(buckets[m].sum / buckets[m].n * 10) / 10 };
+  });
+}
+/* v14 報告三項：配裝/受傷來源/每分鐘血量，名稱對照表 */
+var AI_TEST_WEAPON_NAMES = { missile: "飛彈", orb: "環射星彈", lightning: "閃電鏈", poison: "毒液炸彈", meteor: "星芒箭雨", boomerang: "回旋星刃" };
+var AI_TEST_PASSIVE_NAMES = { atk: "魔力", speed: "疾風", hp: "生命", pickup: "磁力" };
+var AI_TEST_SOURCE_NAMES = { slime: "史萊姆", goblin: "哥布林", skeleton: "骷髏", snowball: "雪球怪", icebeast: "冰甲獸", frostbat: "寒星蝠", lavaworm: "熔岩蟲", lavaworm_s: "小熔岩蟲", spark: "火花精靈", obsidian: "黑曜石怪", jelly: "水母", crab: "螃蟹", squid: "魷魚", ghost: "幽靈", tomb: "墓碑怪", vampbat: "吸血蝠", comet: "彗星怪", voideye: "虛空眼", starguard: "星芒守衛", boss: "Boss", lava: "熔岩危害", trail: "彗星尾跡", ice: "冰面危害", hazard: "場地危害", other: "其他" };
+function aiTestTrackDamage(source, dmg) {
+  var cur = AI_TEST.current;
+  if (!cur || !(dmg > 0)) return;
+  if (!cur.dmgBy) cur.dmgBy = {};
+  cur.dmgBy[source] = (cur.dmgBy[source] || 0) + dmg;
+}
+/* v16 技能總輸出詳細版：每把武器每個等級段分開統計（升級切段），含持續傷害與範圍技實際命中；
+   段落記錄實際總傷害與持有時間，平均每秒=總傷/持有秒數（不足1秒以1秒計） */
+function aiTestSyncSkills() {
+  var cur = AI_TEST.current;
+  if (!cur) return;
+  if (!cur.skillSegs) cur.skillSegs = {};
+  for (var k in AI_TEST_WEAPON_NAMES) {
+    var lv = G.weapons[k] || 0;
+    var segs = cur.skillSegs[k] || (cur.skillSegs[k] = []);
+    var open = segs.length && segs[segs.length - 1].end === null ? segs[segs.length - 1] : null;
+    if (lv > 0 && (!open || open.lv !== lv)) {
+      if (open) open.end = G.time;
+      segs.push({ lv: lv, start: G.time, end: null, dmg: 0 });
+    } else if (lv === 0 && open) open.end = G.time;
+  }
+}
+function aiTestTrackSkill(src, lv, dmg) {
+  var cur = AI_TEST.current;
+  if (!cur || !(dmg > 0) || !AI_TEST_WEAPON_NAMES[src]) return;
+  aiTestSyncSkills();
+  var segs = cur.skillSegs[src] || (cur.skillSegs[src] = []);
+  for (var i = segs.length - 1; i >= 0; i--) {
+    if (segs[i].lv === lv) { segs[i].dmg += dmg; return; }
+  }
+  segs.push({ lv: lv, start: G.time, end: G.time, dmg: dmg });
+}
+function aiTestSkillText(r) {
+  var rows = [], grand = 0, k;
+  for (k in AI_TEST_WEAPON_NAMES) {
+    var segs = (r.skillSegs && r.skillSegs[k]) || [];
+    if (!segs.length) continue;
+    var total = 0;
+    segs.forEach(function (sg) { total += sg.dmg; });
+    grand += total;
+    rows.push({ name: AI_TEST_WEAPON_NAMES[k], segs: segs, total: total });
+  }
+  if (!rows.length) return "無";
+  rows.sort(function (a, b) { return b.total - a.total; });
+  return rows.map(function (row) {
+    var parts = row.segs.map(function (sg) {
+      var dur = Math.max(0, (sg.end === null ? r.time : sg.end) - sg.start);
+      return "Lv" + sg.lv + ":" + Math.round(sg.dmg) + "(" + Math.round(sg.dmg / Math.max(dur, 1)) + "/秒)";
+    });
+    var share = grand > 0 ? Math.round(row.total / grand * 100) : 0;
+    return row.name + " " + parts.join(" ") + " 總傷" + Math.round(row.total) + "(" + share + "%)";
+  }).join("\n");
+}
+function aiTestMinuteHp(samples) {
+  var buckets = {}, order = [];
+  (samples || []).forEach(function (sm) {
+    if (typeof sm.hp !== "number") return;
+    var m = Math.floor(sm.t / 60);
+    if (!buckets[m]) { buckets[m] = { sum: 0, n: 0 }; order.push(m); }
+    buckets[m].sum += sm.hp; buckets[m].n++;
+  });
+  order.sort(function (a, b) { return a - b; });
+  return order.map(function (m) { return { minute: m, avg: Math.round(buckets[m].sum / buckets[m].n) }; });
+}
+function aiTestBuildText(r) {
+  var w = [], ps = [], k;
+  for (k in AI_TEST_WEAPON_NAMES) if (r.weapons && r.weapons[k] > 0) w.push(AI_TEST_WEAPON_NAMES[k] + "Lv" + r.weapons[k]);
+  for (k in AI_TEST_PASSIVE_NAMES) if (r.passives && r.passives[k] > 0) ps.push(AI_TEST_PASSIVE_NAMES[k] + "x" + r.passives[k]);
+  return (w.length ? w.join(" ") : "無武器") + (ps.length ? " / 被動 " + ps.join(" ") : "");
+}
+function aiTestDamageText(r) {
+  var arr = [], k;
+  for (k in (r.dmgBy || {})) if (r.dmgBy[k] > 0) arr.push({ src: k, dmg: r.dmgBy[k] });
+  arr.sort(function (a, b) { return b.dmg - a.dmg; });
+  if (!arr.length) return "無受傷";
+  return arr.slice(0, 5).map(function (x) {
+    return (AI_TEST_SOURCE_NAMES[x.src] || x.src) + Math.round(x.dmg);
+  }).join(" ");
+}
+function aiTestSummaryText(records, meta) {
+  var groups = {}, order = [];
+  (records || []).forEach(function (r) {
+    if (!groups[r.mapId]) { groups[r.mapId] = { mapId: r.mapId, mapName: r.mapName, done: [], interrupted: 0 }; order.push(r.mapId); }
+    if (r.interrupted) groups[r.mapId].interrupted++;
+    else groups[r.mapId].done.push(r);
+  });
+  order.sort(function (a, b) { return a - b; });
+  var lines = order.map(function (id) {
+    var g = groups[id], done = g.done, wins = 0, hpSum = 0, maxSum = 0, ratioSum = 0, dmg = {}, k;
+    done.forEach(function (r) {
+      if (r.result === "通關") wins++;
+      hpSum += r.minHp; maxSum += r.minMaxHp;
+      ratioSum += r.minMaxHp > 0 ? r.minHp / r.minMaxHp : 0;
+      for (k in (r.dmgBy || {})) dmg[k] = (dmg[k] || 0) + r.dmgBy[k];
+    });
+    var n = done.length;
+    var top = Object.keys(dmg).map(function (src) { return { src: src, avg: dmg[src] / Math.max(n, 1) }; })
+      .sort(function (a, b) { return b.avg - a.avg; }).slice(0, 2)
+      .map(function (x) { return (AI_TEST_SOURCE_NAMES[x.src] || x.src) + "平均" + Math.round(x.avg); }).join(" ");
+    return "彙總 地圖" + g.mapId + " " + g.mapName + ": 通關率 " + wins + "/" + n +
+      (n ? " (" + Math.round(wins / n * 100) + "%)" : "") +
+      " 平均最低血量 " + (n ? Math.round(hpSum / n) + "/" + Math.round(maxSum / n) + " (" + Math.round(ratioSum / n * 100) + "%)" : "無完成場次") +
+      " 主要受傷來源 " + (top || "無") +
+      (g.interrupted ? " 強制中斷" + g.interrupted + "場(不計入)" : "");
+  });
+  var unexecuted = meta && meta.unexecuted ? meta.unexecuted : 0;
+  if (unexecuted > 0) lines.push("未執行: " + unexecuted + "場");
+  return lines.length ? "彙總（只計已完成場次）:\n" + lines.join("\n") : "";
+}
+function aiTestFormatReport(records, meta) {
+  var body = (records || []).map(function (r) {
+    var mins = aiTestMinuteAverages(r.samples).map(function (x) {
+      return x.minute + "分" + x.avg;
+    }).join(" ");
+    var hps = aiTestMinuteHp(r.samples).map(function (x) {
+      return x.minute + "分" + x.avg;
+    }).join(" ");
+    return "v22 地圖" + r.mapId + " " + r.mapName + " 第" + (r.run || 1) + "/" + (r.runs || 1) + "次 出怪x" + Number(r.spawnSpeed).toFixed(1) +
+      " 上限" + (r.spawnCap > 0 ? r.spawnCap : "自動") +
+      " 模式:" + (r.human ? "人性模式" : "完美AI") + " 貪吃" + (r.greedy || 0) + "次" +
+      " 結果:" + r.result +
+      " 時間" + fmtTime(r.time) + " 擊破" + r.kills + " 等級" + r.level +
+      (r.interrupted ? "\n⚠️ 強制中斷，數據不完整" : "") +
+      "\n每分鐘場上怪數: " + (mins || "無") +
+      "\n最低血量: " + Math.ceil(r.minHp) + "/" + r.minMaxHp +
+      "\n配裝: " + aiTestBuildText(r) +
+      "\n受傷來源: " + aiTestDamageText(r) +
+      "\n每分鐘血量: " + (hps || "無") +
+      "\n技能輸出:\n" + aiTestSkillText(r);
+  }).join("\n\n");
+  var summary = aiTestSummaryText(records, meta);
+  return summary ? (body ? body + "\n\n" + summary : summary) : body;
+}
+function aiTestSyncUI() {
+  var start = document.getElementById("devTestStart");
+  var stop = document.getElementById("devTestStop");
+  if (start) start.disabled = AI_TEST.active;
+  if (stop) stop.disabled = !AI_TEST.active;
+  Array.prototype.forEach.call(document.querySelectorAll(".devTestMap"), function (c) {
+    c.disabled = AI_TEST.active;
+  });
+  ["devSpawnSpeed", "devSpawnCap", "devTestRepeat"].forEach(function (id) {
+    var elx = document.getElementById(id);
+    if (elx) elx.disabled = AI_TEST.active;
+  });
+  var prog = document.getElementById("devTestProgress");
+  if (prog) {
+    if (AI_TEST.active) prog.textContent = "連續測試 " + Math.min(AI_TEST.index + 1, AI_TEST.total) + "/" + AI_TEST.total + " ";
+    else if (AI_TEST.total > 0) prog.textContent = (AI_TEST.stoppedEarly ? "連續測試已中斷 " : "連續測試完成 ") + AI_TEST.records.length + "/" + AI_TEST.total + " ";
+    else prog.textContent = "";
+  }
+}
+function aiTestTrack() {
+  var cur = AI_TEST.current;
+  if (!cur) return;
+  aiTestSyncSkills();
+  if (G.player.hp < cur.minHp) { cur.minHp = G.player.hp; cur.minMaxHp = G.player.maxHp; }
+  while (G.time >= cur.nextSample) {
+    cur.samples.push({ t: cur.nextSample, count: aiTestAliveCount(), hp: Math.max(0, G.player.hp) });
+    cur.nextSample += 10;
+  }
+}
+function aiTestStartMap(entry) {
+  var mapId = typeof entry === "object" && entry ? entry.mapId : entry;
+  AI_TEST.current = {
+    mapId: mapId, mapName: MAPS[mapId].name,
+    run: typeof entry === "object" && entry ? entry.run : 1,
+    runs: typeof entry === "object" && entry ? entry.runs : 1,
+    spawnSpeed: DEV_SPAWN.speed, spawnCap: DEV_SPAWN.cap, testSpeed: AI_TEST.speed, human: AIPilot.human,
+    samples: [], nextSample: 0, minHp: Infinity, minMaxHp: 0, dmgBy: {}, skillSegs: {}
+  };
+  startGame(mapId);
+  aiSetOn(true);
+  aiTestTrack();
+  aiTestSyncUI();
+  if (typeof SV2 !== "undefined" && SV2.devLog) SV2.devLog("AI test start map " + mapId + " " + MAPS[mapId].name + " speed x" + AI_TEST.speed);
+}
+function aiTestFinalize(result, interrupted) {
+  var cur = AI_TEST.current;
+  if (!cur) return null;
+  aiTestTrack();
+  for (var sk in (cur.skillSegs || {})) cur.skillSegs[sk].forEach(function (sg) { if (sg.end === null) sg.end = G.time; });
+  var last = cur.samples[cur.samples.length - 1];
+  if (!last || G.time - last.t >= 1) cur.samples.push({ t: G.time, count: aiTestAliveCount(), hp: Math.max(0, G.player.hp) });
+  var rec = {
+    mapId: cur.mapId, mapName: cur.mapName, spawnSpeed: cur.spawnSpeed, spawnCap: cur.spawnCap,
+    result: result, time: G.time, kills: G.kills, level: G.player.level,
+    minHp: isFinite(cur.minHp) ? cur.minHp : G.player.hp,
+    minMaxHp: cur.minMaxHp || G.player.maxHp, samples: cur.samples,
+    run: cur.run || 1, runs: cur.runs || 1, interrupted: !!interrupted,
+    weapons: Object.assign({}, G.weapons), passives: Object.assign({}, G.passives),
+    dmgBy: Object.assign({}, cur.dmgBy || {}), human: !!cur.human, greedy: AIPilot.greedyCount,
+    skillSegs: JSON.parse(JSON.stringify(cur.skillSegs || {}))
+  };
+  AI_TEST.records.push(rec);
+  AI_TEST.current = null;
+  return rec;
+}
+function aiTestFinishAll() {
+  AI_TEST.active = false;
+  AI_TEST.current = null;
+  aiSetOn(false);
+  AI_TEST.report = aiTestFormatReport(AI_TEST.records, { unexecuted: AI_TEST.unexecuted || 0 });
+  var box = document.getElementById("devTestReport");
+  if (box) box.value = AI_TEST.report;
+  if (typeof SV2 !== "undefined" && SV2.devLog) SV2.devLog("AI test done\n" + AI_TEST.report);
+  aiTestSyncUI();
+  G = newGame();
+  G.mapId = AI_TEST.savedSelectedMap;
+  G.state = "menu";
+  menuScene();
+  $("confirmMenu").classList.remove("on");
+  $("pauseMenu").classList.remove("on");
+  $("levelup").classList.remove("on");
+  $("result").classList.remove("on");
+  $("bossbar").classList.remove("on");
+  $("hud").classList.remove("on");
+  $("btnPause").textContent = "⏸";
+  $("menu").classList.add("on");
+  if (typeof SV2 !== "undefined") SV2.refreshAll();
+  if (typeof SV2 !== "undefined") SV2.toast(AI_TEST.stoppedEarly ? "AI 測試已強制中斷，報告在 DEV 面板" : "AI 全自動測試完成，報告在 DEV 面板");
+}
+function aiTestAdvance() {
+  var result = G.state === "win" ? "通關" : "死亡";
+  aiTestFinalize(result);
+  AI_TEST.index++;
+  if (AI_TEST.index < AI_TEST.queue.length) aiTestStartMap(AI_TEST.queue[AI_TEST.index]);
+  else aiTestFinishAll();
+}
+function aiTestStart(mapIds, speed, repeat) {
+  if (AI_TEST.active) return false;
+  if (!mapIds || !mapIds.length) {
+    if (typeof SV2 !== "undefined") SV2.toast("請先勾選要測試的地圖");
+    return false;
+  }
+  if (G.state === "playing" || G.state === "paused" || G.state === "levelup" || G.state === "confirm") {
+    if (typeof SV2 !== "undefined") SV2.toast("AI 測試請先回標題再開始");
+    return false;
+  }
+  AI_TEST.repeat = [1, 3, 5, 10].indexOf(repeat) >= 0 ? repeat : 1;
+  AI_TEST.queue = [];
+  mapIds.slice().sort(function (a, b) { return a - b; }).forEach(function (id) {
+    for (var ri = 1; ri <= AI_TEST.repeat; ri++) AI_TEST.queue.push({ mapId: id, run: ri, runs: AI_TEST.repeat });
+  });
+  AI_TEST.total = AI_TEST.queue.length;
+  AI_TEST.unexecuted = 0;
+  AI_TEST.stoppedEarly = false;
+  AI_TEST.index = 0;
+  AI_TEST.speed = [1, 2, 4, 8].indexOf(speed) >= 0 ? speed : 8;
+  AI_TEST.records = [];
+  AI_TEST.report = "";
+  AI_TEST.savedSelectedMap = (typeof SV2 !== "undefined") ? SV2.getSelectedMap() : 1;
+  AI_TEST.active = true;
+  aiTestSyncUI();
+  aiTestStartMap(AI_TEST.queue[0]);
+  return true;
+}
+function aiTestStop() {
+  if (!AI_TEST.active) return false;
+  AI_TEST.stoppedEarly = true;
+  if (AI_TEST.current) {
+    if (G.state === "win" || G.state === "over") aiTestFinalize(G.state === "win" ? "通關" : "死亡");
+    else aiTestFinalize("強制中斷", true);
+    AI_TEST.unexecuted = Math.max(0, AI_TEST.total - AI_TEST.index - 1);
+  } else {
+    AI_TEST.unexecuted = Math.max(0, AI_TEST.total - AI_TEST.index);
+  }
+  aiTestFinishAll();
+  return true;
+}
+function aiTestRequestStop() {
+  if (!AI_TEST.active) return false;
+  var ok = (typeof window !== "undefined" && window.confirm)
+    ? window.confirm("確定要強制中斷？已完成場次保留，進行中這場數據不完整，未執行場次將在報告標明。")
+    : true;
+  if (!ok) return false;
+  return aiTestStop();
+}
+function aiTestPickAll() {
+  var guard = 0;
+  while (G.state === "levelup" && guard++ < 30) pickChoice(aiPickIndex());
+}
+function aiTestFrame(dt) {
+  var total = dt * AI_TEST.speed;
+  var steps = aiTestStepCount(dt, AI_TEST.speed);
+  var stepDt = total / steps;
+  for (var i = 0; i < steps; i++) {
+    if (G.state === "levelup") aiTestPickAll();
+    if (G.state !== "playing") break;
+    update(stepDt);
+    aiTestTrack();
+    if (G.state === "levelup") aiTestPickAll();
+  }
+  if (G.state === "win" || G.state === "over") aiTestAdvance();
 }
 
 /* ---------------- 主更新 ---------------- */
@@ -763,17 +1663,32 @@ function update(dt) {
   if (!G.bossSpawned && G.time >= BOSS_TIME) spawnBoss();
   updateSpawning(dt);
 
-  p.dashCd -= dt;
-  p.dashTime -= dt;
   var mv = moveVector();
+  if (AIPilot.on && !(mv.x || mv.y)) { mv = aiMoveVector(dt); aiMaybeDash(mv); } /* v8 AI操控，手動輸入優先 */
   p.moving = !!(mv.x || mv.y);
-  if (p.dashTime > 0) {
-    p.x += p.dashX * 1200 * dt; p.y += p.dashY * 1200 * dt;
-    p.moving = true;
-  } else if (p.moving) {
-    p.x += mv.x * p.speed * dt; p.y += mv.y * p.speed * dt;
+  var slowMul = 1;
+  for (var hi = 0; hi < G.hazards.length; hi++) {
+    var hz0 = G.hazards[hi];
+    if (hz0.kind === "ice" && dist2(p.x, p.y, hz0.x, hz0.y) < hz0.r * hz0.r) slowMul = 0.55;
+  }
+  if (p.moving) {
+    var mvl = Math.hypot(mv.x, mv.y) || 1;
+    p.lastMoveX = mv.x / mvl; p.lastMoveY = mv.y / mvl;
+    p.x += mv.x * p.speed * slowMul * dt; p.y += mv.y * p.speed * slowMul * dt;
     p.walkPhase += dt * 11;
     if (mv.x) p.face = mv.x > 0 ? 1 : -1;
+  }
+  /* v6 衝刺：0.22秒高速位移約180px＋殘影，冷卻2秒 */
+  p.dashCd = Math.max(0, p.dashCd - dt);
+  if (p.dashT > 0) {
+    p.dashT -= dt;
+    p.x += p.dashDx * 820 * dt; p.y += p.dashDy * 820 * dt;
+    G.ghosts.push({ x: p.x, y: p.y, face: p.face, life: 0.28, max: 0.28 });
+    if (G.ghosts.length > 24) G.ghosts.shift();
+  }
+  for (var gi = G.ghosts.length - 1; gi >= 0; gi--) {
+    G.ghosts[gi].life -= dt;
+    if (G.ghosts[gi].life <= 0) G.ghosts.splice(gi, 1);
   }
   p.hurtCd -= dt;
 
@@ -783,19 +1698,134 @@ function update(dt) {
     e = G.enemies[i];
     if (e.dead) continue;
     var dx = p.x - e.x, dy = p.y - e.y, l = Math.hypot(dx, dy) || 1;
-    e.x += (dx / l * e.speed + e.kx) * dt;
-    e.y += (dy / l * e.speed + e.ky) * dt;
+    var ux = dx / l, uy = dy / l, vx = ux, vy = uy, spd = e.speed;
+    e.faceA = Math.atan2(uy, ux);
+    e.actT -= dt;
+    /* v3 新怪行為旗標：蛇形/衝刺/橫移/召喚/脈衝/自爆/噴墨/遠程/Boss 招式 */
+    if (e.type === "snowball" || e.type === "ghost") {
+      var wob = Math.sin(G.time * 4 + e.phase) * 0.85;
+      vx = ux + -uy * wob; vy = uy + ux * wob;
+      var vl = Math.hypot(vx, vy) || 1; vx /= vl; vy /= vl;
+    } else if (e.type === "crab") {
+      var side = Math.sin(e.phase) > 0 ? 1 : -1;
+      vx = ux * 0.38 + -uy * 0.9 * side; vy = uy * 0.38 + ux * 0.9 * side;
+      var cl = Math.hypot(vx, vy) || 1; vx /= cl; vy /= cl;
+    } else if (e.type === "tomb") {
+      if (l < 280) spd = 0;
+      if (e.actT <= 0) {
+        e.actT = 5;
+        if (G.enemies.length < 180) {
+          var sk = spawnEnemy("skeleton");
+          sk.x = e.x + 34; sk.y = e.y + 10;
+          addText(e.x, e.y - 44, "召喚骷髏！", "#ce93d8", 15);
+        }
+      }
+    } else if (e.type === "frostbat" || e.type === "comet") {
+      if (e.dashT > 0) {
+        e.dashT -= dt; vx = e.dashX; vy = e.dashY; spd = e.speed * 3.3;
+        if (e.type === "comet") {
+          e.trailT = (e.trailT || 0) - dt;
+          if (e.trailT <= 0) { e.trailT = 0.09; G.hazards.push({ kind: "trail", x: e.x, y: e.y, r: 26, life: 2.2, dps: 9 }); }
+        }
+      } else if (e.actT <= 0 && l < 460) {
+        e.actT = 2.7; e.dashT = 0.38; e.dashX = ux; e.dashY = uy;
+      }
+    } else if (e.type === "jelly") {
+      if (e.actT <= 0) {
+        e.actT = 3.2;
+        burst(e.x, e.y, 18, "#ce93d8", 150);
+        if (l < 112) hurtPlayer(12 + curMap().id, e.type);
+        if (G.state !== "playing") return;
+      }
+    } else if (e.type === "squid") {
+      if (e.actT <= 0 && l < 440) {
+        e.actT = 4.6;
+        G.inks.push({ x: p.x, y: p.y, r: 120, life: 2.4 });
+      }
+    } else if (e.type === "voideye") {
+      /* v15 單獨降虛空眼：為什麼=v14報告地圖6 AI 3:42死亡、受傷91%來自虛空眼彈（216/237）；改了什麼=射擊間隔2.8→4.0秒、彈速235→190、彈傷12+地圖編號→5+地圖編號（地圖6由18降為11）；測法=DEV全自動測試只勾地圖6，看通關與受傷來源占比 */
+      if (l < 230) { vx = -ux; vy = -uy; }
+      if (e.actT <= 0 && l > 170 && l < 540) {
+        e.actT = 4.0;
+        G.eproj.push({ x: e.x, y: e.y, vx: ux * 190, vy: uy * 190, r: 7, dmg: 5 + curMap().id, life: 3, src: e.type });
+      }
+    } else if (e.type === "spark") {
+      if (e.fuse > 0) {
+        e.fuse -= dt; spd = 0; e.flash = 0.05;
+        if (e.fuse <= 0) {
+          burst(e.x, e.y, 34, "#ffd54f", 280);
+          if (l < 98) hurtPlayer(18 + curMap().id, e.type);
+          e.dead = true; G.kills++;
+          dropGem(e.x, e.y, e.xp);
+          if (G.state !== "playing") return;
+          continue;
+        }
+      } else if (l < 60) e.fuse = 0.55;
+    } else if (e.type === "boss") {
+      var mid = curMap().id;
+      if (e.dashT > 0) {
+        e.dashT -= dt; vx = e.dashX; vy = e.dashY; spd = mid === 5 ? 390 : 335;
+      } else if (e.actT <= 0) {
+        if (mid === 2) { e.actT = 4; G.hazards.push({ kind: "ice", x: e.x, y: e.y, r: 88, life: 6, dps: 0 }); }
+        else if (mid === 3) { e.actT = 4; G.hazards.push({ kind: "lava", x: p.x, y: p.y, r: 82, life: 6, dps: 13 }); }
+        else if (mid === 4 || mid === 5) {
+          if (e.teleT > 0) { e.teleT = 0; e.actT = 4.6; e.dashT = 0.55; e.dashX = ux; e.dashY = uy; }
+          else { e.actT = 0.75; e.teleT = 1; spd = 0; addText(e.x, e.y - 78, "⚠ 衝鋒預警", "#ffab91", 18); }
+        }
+        else e.actT = 3;
+      }
+      if (e.teleT > 0 && e.dashT <= 0) spd = 0;
+    }
+    e.x += (vx * spd + e.kx) * dt;
+    e.y += (vy * spd + e.ky) * dt;
     e.kx *= Math.pow(0.001, dt); e.ky *= Math.pow(0.001, dt);
-    e.phase += dt * (e.type === "goblin" ? 13 : 8);
+    e.phase += dt * (e.type === "goblin" || e.type === "vampbat" || e.type === "frostbat" ? 13 : 8);
     e.flash -= dt;
     var rr = e.r + p.r - 4;
     if (l < rr && p.hurtCd <= 0) {
-      p.hurtCd = 0.45;
-      p.hp -= e.dmg;
-      G.flashRed = 0.35; G.shake = Math.max(G.shake, 6);
-      addText(p.x, p.y - 34, "-" + Math.round(e.dmg), "#ff8a80", 17);
-      AudioSys.hurt();
+      var hitOk = hurtPlayer(e.dmg, e.type);
+      if (hitOk && e.type === "vampbat") e.hp = Math.min(e.maxHp, e.hp + 14);
+      if (G.state !== "playing") return;
+    }
+  }
+  /* v3 場地危害/敵彈/墨跡/星光束更新 */
+  G.beamAngle += dt * 0.55;
+  for (i = G.hazards.length - 1; i >= 0; i--) {
+    var hz = G.hazards[i];
+    hz.life -= dt;
+    if (hz.life <= 0) { G.hazards.splice(i, 1); continue; }
+    if (hz.dps > 0 && p.dashT <= 0 && dist2(p.x, p.y, hz.x, hz.y) < hz.r * hz.r) {
+      p.hp -= hz.dps * dt;
+      if (typeof AI_TEST !== "undefined" && AI_TEST.active && AI_TEST.current) aiTestTrackDamage(hz.kind || "hazard", hz.dps * dt);
+      G.flashRed = Math.max(G.flashRed, 0.18);
       if (p.hp <= 0) { p.hp = 0; loseGame(); return; }
+    }
+  }
+  for (i = G.eproj.length - 1; i >= 0; i--) {
+    var ep = G.eproj[i];
+    ep.x += ep.vx * dt; ep.y += ep.vy * dt; ep.life -= dt;
+    if (ep.life <= 0) { G.eproj.splice(i, 1); continue; }
+    if (dist2(p.x, p.y, ep.x, ep.y) < (ep.r + p.r) * (ep.r + p.r)) {
+      G.eproj.splice(i, 1);
+      hurtPlayer(ep.dmg, ep.src || "other");
+      if (G.state !== "playing") return;
+    }
+  }
+  for (i = G.inks.length - 1; i >= 0; i--) {
+    G.inks[i].life -= dt;
+    if (G.inks[i].life <= 0) G.inks.splice(i, 1);
+  }
+  if (curMap().id === 6 && G.boss && !G.boss.dead) {
+    var bd = Math.hypot(p.x - G.boss.x, p.y - G.boss.y);
+    if (bd > 70 && bd < 550 && p.hurtCd <= 0) {
+      var pa = Math.atan2(p.y - G.boss.y, p.x - G.boss.x);
+      for (var bi = 0; bi < 3; bi++) {
+        var ba = G.beamAngle + bi * Math.PI * 2 / 3, bdiff = pa - ba;
+        while (bdiff > Math.PI) bdiff -= Math.PI * 2;
+        while (bdiff < -Math.PI) bdiff += Math.PI * 2;
+        if (Math.abs(bdiff) < 0.085) { hurtPlayer(16, "boss"); break; }
+      }
+      if (G.state !== "playing") return;
     }
   }
   for (i = 0; i < G.enemies.length; i++) {
@@ -860,24 +1890,24 @@ function updateFx(dt) {
 /* ---------------- 繪圖 ---------------- */
 var camX = 0, camY = 0;
 function drawGround() {
-  ctx.fillStyle = "#123826"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = curMap().bg; ctx.fillRect(0, 0, W, H);
   var cell = 128;
   var x0 = Math.floor((camX - W / 2) / cell), x1 = Math.floor((camX + W / 2) / cell);
   var y0 = Math.floor((camY - H / 2) / cell), y1 = Math.floor((camY + H / 2) / cell);
   var cx, cy;
   for (cx = x0; cx <= x1; cx++) for (cy = y0; cy <= y1; cy++) {
     if ((cx + cy) % 2 === 0) {
-      ctx.fillStyle = "rgba(255,255,255,0.025)";
+      ctx.fillStyle = curMap().tint;
       ctx.fillRect(cx * cell - camX + W / 2, cy * cell - camY + H / 2, cell, cell);
     }
     /* 草叢與小花（雜湊決定位置，無邊界地圖） */
     var h1 = hash2(cx, cy), h2 = hash2(cy * 3 + 7, cx * 5 - 2);
     var gx = cx * cell + h1 * cell - camX + W / 2, gy = cy * cell + h2 * cell - camY + H / 2;
-    ctx.strokeStyle = "rgba(110,200,130,0.5)"; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.strokeStyle = curMap().speck; ctx.lineWidth = 2; ctx.beginPath();
     for (var b = -1; b <= 1; b++) { ctx.moveTo(gx + b * 4, gy); ctx.lineTo(gx + b * 6, gy - 9 - Math.abs(b) * -2); }
     ctx.stroke();
     if (h1 > 0.72) {
-      ctx.fillStyle = h2 > 0.5 ? "#f8bbd0" : "#fff59d";
+      ctx.fillStyle = h2 > 0.5 ? curMap().flower : "#fff59d";
       ctx.beginPath(); ctx.arc(gx + 18, gy + 10, 3, 0, 7); ctx.fill();
     }
   }
@@ -896,9 +1926,11 @@ function drawDecor() {
   }
   items.sort(function (a, b) { return a.y - b.y; });
   items.forEach(function (it) {
-    if (it.h < 0.68) drawTree(it.x, it.y, it.s);
-    else if (it.h < 0.85) drawRock(it.x, it.y, it.s);
-    else drawMushroom(it.x, it.y, it.s);
+    if (curMap().id === 1) {
+      if (it.h < 0.68) drawTree(it.x, it.y, it.s);
+      else if (it.h < 0.85) drawRock(it.x, it.y, it.s);
+      else drawMushroom(it.x, it.y, it.s);
+    } else drawMapDecor(it.x, it.y, it.s, it.h);
   });
 }
 function drawTree(x, y, s) {
@@ -936,19 +1968,83 @@ function drawMushroom(x, y, s) {
   ctx.fillStyle = "#b2dfdb";
   ctx.beginPath(); ctx.arc(x - 6 * s, y - 20 * s, 3 * s, 0, 7); ctx.arc(x + 6 * s, y - 17 * s, 2.4 * s, 0, 7); ctx.fill();
 }
+/* v3 各地圖裝飾：雪松冰岩/熔岩柱/珊瑚海草/墓碑/星盤柱，純形狀 */
+function drawMapDecor(x, y, s, h) {
+  var id = curMap().id;
+  ctx.fillStyle = "rgba(0,0,0,0.3)";
+  ctx.beginPath(); ctx.ellipse(x, y + 4 * s, 26 * s, 8 * s, 0, 0, 7); ctx.fill();
+  if (id === 2) {
+    if (h < 0.62) {
+      ctx.fillStyle = "#4e342e"; ctx.fillRect(x - 4 * s, y - 26 * s, 8 * s, 30 * s);
+      ctx.fillStyle = "#1565c0";
+      for (var i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(x - (30 - i * 7) * s, y - (18 + i * 20) * s);
+        ctx.lineTo(x, y - (52 + i * 20) * s);
+        ctx.lineTo(x + (30 - i * 7) * s, y - (18 + i * 20) * s);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.beginPath(); ctx.arc(x, y - 92 * s, 7 * s, 0, 7); ctx.fill();
+    } else {
+      ctx.fillStyle = "rgba(179,229,252,0.75)";
+      ctx.beginPath(); ctx.moveTo(x - 24 * s, y); ctx.lineTo(x - 8 * s, y - 42 * s);
+      ctx.lineTo(x + 8 * s, y - 24 * s); ctx.lineTo(x + 24 * s, y); ctx.closePath(); ctx.fill();
+    }
+  } else if (id === 3) {
+    ctx.fillStyle = "#263238";
+    ctx.beginPath(); ctx.moveTo(x - 20 * s, y); ctx.lineTo(x - 12 * s, y - 58 * s);
+    ctx.lineTo(x + 12 * s, y - 58 * s); ctx.lineTo(x + 20 * s, y); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#ff7043"; ctx.lineWidth = 3 * s; ctx.beginPath();
+    ctx.moveTo(x - 6 * s, y - 52 * s); ctx.lineTo(x + 3 * s, y - 30 * s); ctx.lineTo(x - 4 * s, y - 8 * s); ctx.stroke();
+    ctx.fillStyle = "rgba(255,112,67,0.5)";
+    ctx.beginPath(); ctx.ellipse(x, y + 2 * s, 30 * s, 7 * s, 0, 0, 7); ctx.fill();
+  } else if (id === 4) {
+    if (h < 0.55) {
+      ctx.strokeStyle = "#26a69a"; ctx.lineWidth = 5 * s; ctx.lineCap = "round";
+      for (var j = -1; j <= 1; j++) {
+        ctx.beginPath(); ctx.moveTo(x + j * 10 * s, y);
+        ctx.quadraticCurveTo(x + (j * 16 + 8) * s, y - 30 * s, x + j * 12 * s, y - 54 * s); ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = "#ef5350";
+      for (var k = 0; k < 5; k++) {
+        ctx.beginPath(); ctx.arc(x + (k - 2) * 11 * s, y - (10 + (k % 2) * 14) * s, 8 * s, 0, 7); ctx.fill();
+      }
+    }
+  } else if (id === 5) {
+    ctx.fillStyle = "#78909c";
+    ctx.beginPath();
+    ctx.moveTo(x - 16 * s, y); ctx.lineTo(x - 16 * s, y - 38 * s);
+    ctx.quadraticCurveTo(x, y - 54 * s, x + 16 * s, y - 38 * s);
+    ctx.lineTo(x + 16 * s, y); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "rgba(38,50,56,0.7)"; ctx.lineWidth = 2.4 * s;
+    ctx.beginPath(); ctx.moveTo(x - 9 * s, y - 34 * s); ctx.lineTo(x + 9 * s, y - 34 * s);
+    ctx.moveTo(x - 7 * s, y - 24 * s); ctx.lineTo(x + 7 * s, y - 24 * s); ctx.stroke();
+  } else {
+    ctx.fillStyle = "#1a237e"; ctx.fillRect(x - 10 * s, y - 64 * s, 20 * s, 64 * s);
+    ctx.strokeStyle = "#ffd54f"; ctx.lineWidth = 2.4 * s;
+    ctx.strokeRect(x - 10 * s, y - 64 * s, 20 * s, 64 * s);
+    ctx.fillStyle = "#ffd54f";
+    ctx.beginPath(); ctx.arc(x, y - 76 * s, 8 * s, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(100,181,246,0.8)"; ctx.beginPath();
+    ctx.arc(x, y - 76 * s, 15 * s, 0, 7); ctx.stroke();
+  }
+}
 function shadow(x, y, r) {
   ctx.fillStyle = "rgba(0,0,0,0.32)";
   ctx.beginPath(); ctx.ellipse(x, y + r * 0.85, r * 0.95, r * 0.34, 0, 0, 7); ctx.fill();
 }
 function drawMage(x, y, p, t) {
+  SV2.drawAura(x, y, t);
   var bob = p.moving ? Math.abs(Math.sin(p.walkPhase)) * 4 : Math.sin(t * 2.4) * 1.6;
   shadow(x, y, 16);
   ctx.save(); ctx.translate(x, y - bob); ctx.scale(p.face, 1);
   /* 法袍 */
-  ctx.fillStyle = "#5e35b1";
+  ctx.fillStyle = SV2.robeColor();
   ctx.beginPath(); ctx.moveTo(-13, 14); ctx.quadraticCurveTo(-11, -8, 0, -12);
   ctx.quadraticCurveTo(11, -8, 13, 14); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "#7e57c2";
+  ctx.fillStyle = SV2.robeColor2();
   ctx.beginPath(); ctx.moveTo(-13, 14); ctx.quadraticCurveTo(0, 8, 13, 14); ctx.lineTo(11, 16);
   ctx.quadraticCurveTo(0, 11, -11, 16); ctx.closePath(); ctx.fill();
   /* 腰帶與寶石 */
@@ -959,7 +2055,7 @@ function drawMage(x, y, p, t) {
   ctx.beginPath(); ctx.arc(3.5, -16, 1.7, 0, 7); ctx.fill();
   ctx.fillStyle = "rgba(255,138,128,0.7)"; ctx.beginPath(); ctx.arc(6.5, -12.5, 2.6, 0, 7); ctx.fill();
   /* 巫師帽 */
-  ctx.fillStyle = "#4527a0";
+  ctx.fillStyle = SV2.hatColor();
   ctx.beginPath(); ctx.ellipse(0, -22, 15, 4.5, 0, 0, 7); ctx.fill();
   ctx.beginPath(); ctx.moveTo(-9, -23); ctx.quadraticCurveTo(-2, -46, 9, -50);
   ctx.quadraticCurveTo(4, -36, 9, -23); ctx.closePath(); ctx.fill();
@@ -1030,6 +2126,8 @@ function drawEnemy(e, x, y) {
     ctx.fillStyle = "#69f0ae"; ctx.beginPath(); ctx.arc(3.5, -17, 1.3, 0, 7); ctx.fill();
     ctx.strokeStyle = "#10231a"; ctx.lineWidth = 1.4;
     for (var tth = -1; tth <= 1; tth++) { ctx.beginPath(); ctx.moveTo(tth * 3.4, -8.6); ctx.lineTo(tth * 3.4, -4.6); ctx.stroke(); }
+  } else if (e.type !== "slime" && e.type !== "goblin" && e.type !== "skeleton" && e.type !== "boss") {
+    drawNewEnemy(e, flash);
   } else if (e.type === "boss") {
     var sway = Math.sin(e.phase * 0.5) * 3;
     ctx.translate(sway, 0);
@@ -1059,13 +2157,182 @@ function drawEnemy(e, x, y) {
     /* 核心寶石 */
     var pulse = 1 + Math.sin(G.time * 5) * 0.2;
     ctx.fillStyle = "#ff7043"; ctx.beginPath(); ctx.arc(0, -6, 6 * pulse, 0, 7); ctx.fill();
+    /* v3 Boss 依地圖換色與標誌 */
+    var bossTint = [null, null, "rgba(129,212,250,0.42)", "rgba(255,87,34,0.42)", "rgba(100,181,246,0.42)", "rgba(179,157,219,0.45)", "rgba(255,213,79,0.4)"][curMap().id];
+    if (bossTint) {
+      ctx.fillStyle = bossTint;
+      ctx.beginPath(); ctx.ellipse(0, -18, 52, 66, 0, 0, 7); ctx.fill();
+      ctx.font = "34px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(curMap().bossIcon, 0, -92);
+    }
   }
   ctx.restore();
-  /* 血條（非滿血才顯示，Boss 用上方大條） */
-  if (e.type !== "boss" && e.hp < e.maxHp) {
-    var w = e.r * 1.7;
-    ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(x - w / 2, y - e.r - 16, w, 5);
-    ctx.fillStyle = "#ef5350"; ctx.fillRect(x - w / 2, y - e.r - 16, w * clamp(e.hp / e.maxHp, 0, 1), 5);
+  /* v5 狀態變色：中毒變綠＋冒泡，一眼看得出有沒有打到（v19 緩速變色一併移除） */
+  var poisoned = G.time < (e.poisonUntil || 0);
+  if (poisoned) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = "rgba(124,179,66,0.42)";
+    ctx.beginPath(); ctx.ellipse(0, -e.r * 0.3, e.r * 1.12, e.r * 1.3, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(220,255,160,0.9)";
+    for (var bub2 = 0; bub2 < 4; bub2++) {
+      var bubPh = (G.time * 1.6 + bub2 * 0.27 + e.phase) % 1;
+      ctx.beginPath();
+      ctx.arc((bub2 - 1.5) * e.r * 0.42, e.r * 0.5 - bubPh * e.r * 1.5, 2.4 + bubPh * 2.2, 0, 7);
+      ctx.fill();
+    }
+    ctx.font = (e.type === "boss" ? 30 : 17) + "px system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("🧪", 0, -e.r - 22);
+    ctx.restore();
+  }
+  /* v10 菁英標記：金色光圈＋常駐血條，一眼認出 */
+  var isElite = e.type === eliteType();
+  if (isElite) {
+    ctx.strokeStyle = "rgba(255,213,79,0.95)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(x, y + e.r * 0.62, e.r * 1.3, e.r * 0.5, 0, 0, 7); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,213,79,0.4)"; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.ellipse(x, y + e.r * 0.62, e.r * 1.45, e.r * 0.58, 0, 0, 7); ctx.stroke();
+  }
+  /* 血條（非滿血才顯示，菁英常駐，Boss 用上方大條） */
+  if (e.type !== "boss" && (e.hp < e.maxHp || isElite)) {
+    var w = isElite ? e.r * 2.4 : e.r * 1.7;
+    var barY = isElite ? y - e.r - 32 : y - e.r - 16;
+    ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(x - w / 2, barY, w, isElite ? 7 : 5);
+    ctx.fillStyle = isElite ? "#ffb300" : "#ef5350";
+    ctx.fillRect(x - w / 2, barY, w * clamp(e.hp / e.maxHp, 0, 1), isElite ? 7 : 5);
+  }
+}
+/* v3 新怪繪製：每種一個可辨識剪影與配色，Boss 依地圖換主色與標誌 */
+function drawNewEnemy(e, flash) {
+  var bob = Math.abs(Math.sin(e.phase)) * 3;
+  ctx.translate(0, -bob);
+  var face = G.player.x >= e.x ? 1 : -1;
+  ctx.scale(face, 1);
+  function C(c) { return flash ? "#ffffff" : c; }
+  if (e.type === "snowball") {
+    ctx.fillStyle = C("#e1f5fe"); ctx.beginPath(); ctx.arc(0, -2, 16, 0, 7); ctx.fill();
+    ctx.fillStyle = C("#81d4fa"); ctx.beginPath(); ctx.arc(0, -20, 11, 0, 7); ctx.fill();
+    ctx.fillStyle = "#263238"; ctx.beginPath(); ctx.arc(4, -21, 2, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ff7043"; ctx.beginPath(); ctx.moveTo(8, -18); ctx.lineTo(20, -15); ctx.lineTo(8, -13); ctx.closePath(); ctx.fill();
+  } else if (e.type === "icebeast") {
+    ctx.fillStyle = C("#4fc3f7"); ctx.beginPath(); ctx.ellipse(0, 0, 27, 21, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = C("#b3e5fc");
+    for (var i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(i * 14 - 6, -14); ctx.lineTo(i * 14, -34); ctx.lineTo(i * 14 + 6, -14); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle = "#0d47a1"; ctx.beginPath(); ctx.arc(12, -4, 3.4, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(14, 6); ctx.lineTo(18, 14); ctx.lineTo(21, 5); ctx.closePath(); ctx.fill();
+  } else if (e.type === "frostbat" || e.type === "vampbat") {
+    var flap = Math.sin(e.phase * 2) * 8;
+    ctx.fillStyle = C(e.type === "frostbat" ? "#81d4fa" : "#5e35b1");
+    ctx.beginPath(); ctx.moveTo(-4, -6); ctx.quadraticCurveTo(-26, -18 - flap, -30, 2); ctx.quadraticCurveTo(-16, -2, -5, 6); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(4, -6); ctx.quadraticCurveTo(26, -18 - flap, 30, 2); ctx.quadraticCurveTo(16, -2, 5, 6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = C(e.type === "frostbat" ? "#e1f5fe" : "#311b92");
+    ctx.beginPath(); ctx.ellipse(0, 0, 10, 13, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#e53935"; ctx.beginPath(); ctx.arc(4, -5, 2.2, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(3, 2); ctx.lineTo(5, 8); ctx.lineTo(7, 2); ctx.closePath(); ctx.fill();
+  } else if (e.type === "lavaworm" || e.type === "lavaworm_s") {
+    var sc = e.type === "lavaworm" ? 1 : 0.68;
+    ctx.scale(sc, sc);
+    for (var j = 2; j >= 0; j--) {
+      ctx.fillStyle = C(j === 0 ? "#ff7043" : "#bf360c");
+      ctx.beginPath(); ctx.arc(-j * 13, Math.sin(e.phase + j) * 3, 15 - j * 2, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = "#ffd54f"; ctx.beginPath(); ctx.arc(5, -5, 3, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#4e342e"; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(8, 3, 5, 0.2, 2.4); ctx.stroke();
+  } else if (e.type === "spark") {
+    var pul = 1 + Math.sin(e.phase * 3) * 0.16 + (e.fuse > 0 ? 0.35 : 0);
+    ctx.scale(pul, pul);
+    ctx.fillStyle = C("#ffd54f");
+    ctx.beginPath();
+    for (var k = 0; k < 10; k++) {
+      var a = k * Math.PI / 5, rr = k % 2 ? 8 : 16;
+      if (k === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr - 2);
+      else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr - 2);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#e65100"; ctx.beginPath(); ctx.arc(0, -2, 6, 0, 7); ctx.fill();
+  } else if (e.type === "obsidian") {
+    ctx.fillStyle = C("#37474f");
+    ctx.beginPath(); ctx.moveTo(-24, 16); ctx.lineTo(-18, -18); ctx.lineTo(0, -30); ctx.lineTo(20, -16); ctx.lineTo(24, 16); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = C("#ff7043"); ctx.lineWidth = 2.6; ctx.beginPath();
+    ctx.moveTo(-10, -20); ctx.lineTo(0, 0); ctx.lineTo(-6, 14); ctx.moveTo(10, -14); ctx.lineTo(4, 4); ctx.stroke();
+    ctx.fillStyle = "#ffcc80"; ctx.beginPath(); ctx.arc(8, -12, 3.2, 0, 7); ctx.fill();
+  } else if (e.type === "jelly") {
+    ctx.fillStyle = C("rgba(206,147,216,0.9)");
+    ctx.beginPath(); ctx.arc(0, -4, 19, Math.PI, 0); ctx.quadraticCurveTo(19, 8, 10, 6);
+    ctx.quadraticCurveTo(0, 12, -10, 6); ctx.quadraticCurveTo(-19, 8, -19, -4); ctx.fill();
+    ctx.strokeStyle = C("#ab47bc"); ctx.lineWidth = 3;
+    for (var m = -1; m <= 1; m++) {
+      ctx.beginPath(); ctx.moveTo(m * 10, 7);
+      ctx.quadraticCurveTo(m * 14, 16, m * 9, 24 + Math.sin(e.phase + m) * 3); ctx.stroke();
+    }
+    if (e.actT < 0.65) {
+      ctx.strokeStyle = "rgba(255,241,150,0.85)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 112 * (1 - e.actT / 0.65), 0, 7); ctx.stroke();
+    }
+    ctx.fillStyle = "#4a148c"; ctx.beginPath(); ctx.arc(5, -10, 2.6, 0, 7); ctx.fill();
+  } else if (e.type === "crab") {
+    ctx.fillStyle = C("#ef5350"); ctx.beginPath(); ctx.ellipse(0, 0, 22, 15, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = C("#e53935");
+    ctx.beginPath(); ctx.arc(24, -12, 10, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(-24, -12, 10, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(24, -16, 4, 0, 7); ctx.fill();
+    ctx.strokeStyle = C("#b71c1c"); ctx.lineWidth = 3;
+    for (var n = -1; n <= 1; n++) {
+      ctx.beginPath(); ctx.moveTo(n * 12, 10); ctx.lineTo(n * 18, 20); ctx.stroke();
+    }
+    ctx.fillStyle = "#263238"; ctx.beginPath(); ctx.arc(6, -8, 2.6, 0, 7); ctx.arc(-6, -8, 2.6, 0, 7); ctx.fill();
+  } else if (e.type === "squid") {
+    ctx.fillStyle = C("#ba68c8");
+    ctx.beginPath(); ctx.moveTo(0, -26); ctx.quadraticCurveTo(17, -8, 14, 8); ctx.lineTo(-14, 8);
+    ctx.quadraticCurveTo(-17, -8, 0, -26); ctx.fill();
+    ctx.strokeStyle = C("#8e24aa"); ctx.lineWidth = 3.4;
+    for (var q = -1; q <= 1; q++) {
+      ctx.beginPath(); ctx.moveTo(q * 8, 8); ctx.quadraticCurveTo(q * 13, 17, q * 8, 25); ctx.stroke();
+    }
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(6, -8, 4.6, 0, 7); ctx.fill();
+    ctx.fillStyle = "#263238"; ctx.beginPath(); ctx.arc(7, -8, 2.2, 0, 7); ctx.fill();
+  } else if (e.type === "ghost") {
+    ctx.globalAlpha = 0.82;
+    ctx.fillStyle = C("#eceff1");
+    ctx.beginPath(); ctx.arc(0, -8, 16, Math.PI, 0); ctx.lineTo(16, 14);
+    for (var g = 3; g >= -3; g--) ctx.lineTo(g * 5, 9 + (Math.abs(g) % 2) * 6);
+    ctx.lineTo(-16, 14); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#263238";
+    ctx.beginPath(); ctx.arc(5, -10, 3, 0, 7); ctx.arc(-6, -10, 2.6, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, 0, 4, 6, 0, 0, 7); ctx.fill();
+  } else if (e.type === "tomb") {
+    ctx.fillStyle = C("#90a4ae");
+    ctx.beginPath(); ctx.moveTo(-20, 18); ctx.lineTo(-20, -22);
+    ctx.quadraticCurveTo(0, -42, 20, -22); ctx.lineTo(20, 18); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#37474f"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-11, -20); ctx.lineTo(11, -20); ctx.moveTo(-8, -9); ctx.lineTo(8, -9); ctx.stroke();
+    ctx.fillStyle = "#ce93d8"; ctx.beginPath(); ctx.arc(0, -30, 4.6, 0, 7); ctx.fill();
+    ctx.fillStyle = "#546e7a"; ctx.fillRect(-26, 14, 52, 7);
+  } else if (e.type === "comet") {
+    ctx.strokeStyle = C("rgba(255,213,79,0.75)"); ctx.lineWidth = 7; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-12, 4); ctx.lineTo(-34, 12 + Math.sin(e.phase) * 4); ctx.stroke();
+    ctx.fillStyle = C("#ffe082"); ctx.beginPath(); ctx.arc(0, -2, 15, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff8e1"; ctx.beginPath(); ctx.arc(5, -7, 6, 0, 7); ctx.fill();
+    ctx.fillStyle = "#5d4037"; ctx.beginPath(); ctx.arc(6, -3, 2.6, 0, 7); ctx.fill();
+  } else if (e.type === "voideye") {
+    ctx.fillStyle = C("#311b92"); ctx.beginPath(); ctx.arc(0, -4, 19, 0, 7); ctx.fill();
+    ctx.fillStyle = C("#ede7f6"); ctx.beginPath(); ctx.ellipse(2, -4, 13, 9, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#7b1fa2"; ctx.beginPath(); ctx.arc(5, -4, 6, 0, 7); ctx.fill();
+    ctx.fillStyle = "#12002e"; ctx.beginPath(); ctx.arc(6, -4, 3, 0, 7); ctx.fill();
+    ctx.strokeStyle = C("#7e57c2"); ctx.lineWidth = 3;
+    for (var v = -1; v <= 1; v++) {
+      ctx.beginPath(); ctx.moveTo(v * 9, 12); ctx.quadraticCurveTo(v * 14, 20, v * 8, 27); ctx.stroke();
+    }
+  } else if (e.type === "starguard") {
+    ctx.fillStyle = C("#1a237e");
+    ctx.beginPath(); ctx.moveTo(-13, 18); ctx.quadraticCurveTo(-12, -8, 0, -14);
+    ctx.quadraticCurveTo(12, -8, 13, 18); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ffccbc"; ctx.beginPath(); ctx.arc(0, -20, 9, 0, 7); ctx.fill();
+    ctx.fillStyle = C("#ffd54f");
+    ctx.beginPath(); ctx.moveTo(10, -26); ctx.lineTo(27, -18); ctx.lineTo(27, 10);
+    ctx.quadraticCurveTo(18, 20, 10, 14); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#1a237e"; ctx.beginPath(); ctx.arc(19, -5, 5, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ffd54f"; ctx.beginPath(); ctx.arc(0, -34, 5, 0, 7); ctx.fill();
   }
 }
 function drawGem(g, x, y, t) {
@@ -1084,6 +2351,46 @@ function drawGem(g, x, y, t) {
   ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s * 0.36, -s * 0.1); ctx.lineTo(0, s * 0.25); ctx.lineTo(-s * 0.36, -s * 0.1);
   ctx.closePath(); ctx.fill();
   ctx.restore();
+}
+/* v10 方向箭頭：Boss/菁英在畫面外時邊緣箭頭指向，進畫面消失；為什麼=Boss 血條看得到人找不到 */
+function edgeArrowPos(sx, sy, w, h, margin) {
+  if (sx >= margin && sx <= w - margin && sy >= margin && sy <= h - margin) return null;
+  return {
+    x: clamp(sx, margin, w - margin),
+    y: clamp(sy, margin, h - margin),
+    angle: Math.atan2(sy - h / 2, sx - w / 2),
+    dist: Math.hypot(sx - w / 2, sy - h / 2)
+  };
+}
+function drawEdgeArrow(target, icon, color, baseScale) {
+  if (!target || target.dead) return;
+  var pos = edgeArrowPos(target.x - camX + W / 2, target.y - camY + H / 2, W, H, 46);
+  if (!pos) return;
+  var scale = baseScale * clamp(1.7 - pos.dist / 1000, 0.75, 1.5); /* 越近越大 */
+  ctx.save(); ctx.translate(pos.x, pos.y);
+  ctx.fillStyle = "rgba(0,0,0,0.6)";
+  ctx.beginPath(); ctx.arc(0, 0, 19 * scale, 0, 7); ctx.fill();
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(0, 0, 19 * scale, 0, 7); ctx.stroke();
+  ctx.save(); ctx.rotate(pos.angle);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(30 * scale, 0); ctx.lineTo(16 * scale, -10 * scale); ctx.lineTo(16 * scale, 10 * scale);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.font = Math.round(19 * scale) + "px system-ui, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(icon, 0, 1);
+  ctx.restore();
+}
+function drawDirectionArrows() {
+  if (G.state !== "playing" && G.state !== "paused" && G.state !== "levelup" && G.state !== "confirm") return;
+  var elite = null;
+  for (var i = 0; i < G.enemies.length; i++) {
+    if (!G.enemies[i].dead && G.enemies[i].type === eliteType()) { elite = G.enemies[i]; break; }
+  }
+  drawEdgeArrow(elite, "⭐", "#ffb300", 0.8);
+  drawEdgeArrow(G.boss, curMap().bossIcon, "#e53935", 1.15);
 }
 function draw(t) {
   var p = G.player;
@@ -1108,6 +2415,87 @@ function draw(t) {
     ctx.fill();
     ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.beginPath(); ctx.arc(hx - 4, hy - 5, 2.6, 0, 7); ctx.fill();
   }
+  /* v3 場地危害與敵彈 */
+  for (i = 0; i < G.hazards.length; i++) {
+    var hz = G.hazards[i], hzx = hz.x - camX + W / 2, hzy = hz.y - camY + H / 2;
+    ctx.globalAlpha = clamp(hz.life / 2, 0.25, 0.85);
+    ctx.fillStyle = hz.kind === "ice" ? "rgba(129,212,250,0.55)" : hz.kind === "lava" ? "rgba(255,87,34,0.6)" : "rgba(255,213,79,0.5)";
+    ctx.beginPath(); ctx.ellipse(hzx, hzy, hz.r, hz.r * 0.42, 0, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  /* v4 毒液攤：綠色本體，邊緣光暈吃商城武器特效色 */
+  for (i = 0; i < G.puddles.length; i++) {
+    var pud = G.puddles[i], pudx = pud.x - camX + W / 2, pudy = pud.y - camY + H / 2;
+    var pudA = clamp(pud.life / Math.min(1, pud.maxLife), 0, 1);
+    ctx.globalAlpha = 0.55 * pudA + 0.1;
+    ctx.fillStyle = "#558b2f";
+    ctx.beginPath(); ctx.ellipse(pudx, pudy, pud.r, pud.r * 0.42, 0, 0, 7); ctx.fill();
+    ctx.globalAlpha = 0.5 * pudA;
+    ctx.fillStyle = "#aeea00";
+    ctx.beginPath(); ctx.ellipse(pudx, pudy, pud.r * 0.72, pud.r * 0.3, 0, 0, 7); ctx.fill();
+    ctx.globalAlpha = 0.85 * pudA;
+    ctx.strokeStyle = "rgba(" + SV2.tintRGB(t, "174,234,0") + ",0.9)"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(pudx, pudy, pud.r, pud.r * 0.42, 0, 0, 7); ctx.stroke();
+    ctx.fillStyle = "rgba(220,255,160,0.85)";
+    for (var pb = 0; pb < 6; pb++) {
+      var pba = hash2(i * 7 + pb, pb * 13) * 6.28, pbr = hash2(pb, i * 3 + 1) * pud.r * 0.7;
+      var bub = 2 + Math.abs(Math.sin(t * 3 + pb * 1.7 + i)) * 3.4;
+      ctx.beginPath();
+      ctx.arc(pudx + Math.cos(pba) * pbr, pudy + Math.sin(pba) * pbr * 0.42, bub, 0, 7);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  /* v6 星焰足跡：橘色火焰橢圓＋火苗跳動，尾段淡出 */
+  for (i = 0; i < G.flames.length; i++) {
+    var flp2 = G.flames[i], flx = flp2.x - camX + W / 2, fly = flp2.y - camY + H / 2;
+    var flA = clamp(flp2.life / 1, 0, 1);
+    ctx.globalAlpha = 0.5 * flA + 0.08;
+    ctx.fillStyle = "#e65100";
+    ctx.beginPath(); ctx.ellipse(flx, fly, flp2.r, flp2.r * 0.42, 0, 0, 7); ctx.fill();
+    ctx.globalAlpha = 0.75 * flA;
+    ctx.fillStyle = "#ff9800";
+    ctx.beginPath(); ctx.ellipse(flx, fly, flp2.r * 0.66, flp2.r * 0.28, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(255,224,130,0.9)";
+    for (var fb = 0; fb < 3; fb++) {
+      var fba = hash2(i * 5 + fb, fb * 11) * 6.28, fbr = hash2(fb, i * 3 + 2) * flp2.r * 0.55;
+      var fh = 5 + Math.abs(Math.sin(t * 9 + fb * 2.1 + i)) * 8;
+      ctx.beginPath();
+      ctx.ellipse(flx + Math.cos(fba) * fbr, fly + Math.sin(fba) * fbr * 0.42 - fh * 0.4, 3.2, fh * 0.55, 0, 0, 7);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  for (i = 0; i < G.eproj.length; i++) {
+    var ep = G.eproj[i], epx = ep.x - camX + W / 2, epy = ep.y - camY + H / 2;
+    ctx.fillStyle = "#ce93d8"; ctx.beginPath(); ctx.arc(epx, epy, 8, 0, 7); ctx.fill();
+    ctx.fillStyle = "#f3e5f5"; ctx.beginPath(); ctx.arc(epx, epy, 3.4, 0, 7); ctx.fill();
+  }
+  if (curMap().id === 6 && G.boss && !G.boss.dead) {
+    var bx = G.boss.x - camX + W / 2, by = G.boss.y - camY + H / 2;
+    ctx.strokeStyle = "rgba(255,213,79,0.75)"; ctx.lineWidth = 13; ctx.lineCap = "round";
+    for (var bb = 0; bb < 3; bb++) {
+      var ba2 = G.beamAngle + bb * Math.PI * 2 / 3;
+      ctx.beginPath(); ctx.moveTo(bx + Math.cos(ba2) * 62, by + Math.sin(ba2) * 62);
+      ctx.lineTo(bx + Math.cos(ba2) * 550, by + Math.sin(ba2) * 550); ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(255,248,225,0.95)"; ctx.lineWidth = 4;
+    for (var bc = 0; bc < 3; bc++) {
+      var ba3 = G.beamAngle + bc * Math.PI * 2 / 3;
+      ctx.beginPath(); ctx.moveTo(bx + Math.cos(ba3) * 62, by + Math.sin(ba3) * 62);
+      ctx.lineTo(bx + Math.cos(ba3) * 550, by + Math.sin(ba3) * 550); ctx.stroke();
+    }
+  }
+  /* v6 衝刺殘影 */
+  for (i = 0; i < G.ghosts.length; i++) {
+    var gh = G.ghosts[i];
+    ctx.globalAlpha = clamp(gh.life / gh.max, 0, 1) * 0.45;
+    ctx.fillStyle = "#80deea";
+    ctx.beginPath();
+    ctx.ellipse(gh.x - camX + W / 2, gh.y - camY + H / 2 - 8, 13, 20, 0, 0, 7);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
   /* 敵人依 y 排序繪製 */
   var sorted = G.enemies.slice().sort(function (a, b) { return a.y - b.y; });
   var px = W / 2, py = H / 2, drewPlayer = false;
@@ -1118,27 +2506,32 @@ function draw(t) {
     if (ex > -90 && ex < W + 90 && ey > -110 && ey < H + 90) drawEnemy(e, ex, ey);
   }
   if (!drewPlayer) drawMage(px, py, p, t);
+  SV2.drawCompanion(px, py, t);
 
-  /* 環繞寶珠 */
-  var ol = G.weapons.orb;
-  if (ol > 0 && G.state !== "menu") {
-    ctx.strokeStyle = "rgba(128,222,234,0.16)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(px, py, ORB[ol].rad, 0, 7); ctx.stroke();
-    for (i = 0; i < ORB[ol].n; i++) {
-      var a = G.orbAngle + i * Math.PI * 2 / ORB[ol].n;
-      var ox = px + Math.cos(a) * ORB[ol].rad, oy = py + Math.sin(a) * ORB[ol].rad;
-      var glow = ctx.createRadialGradient(ox, oy, 1, ox, oy, 26);
-      glow.addColorStop(0, "rgba(128,222,234,0.9)"); glow.addColorStop(1, "rgba(128,222,234,0)");
-      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(ox, oy, 26, 0, 7); ctx.fill();
-      ctx.fillStyle = "#80deea"; ctx.beginPath(); ctx.arc(ox, oy, 10, 0, 7); ctx.fill();
-      ctx.fillStyle = "#e0f7fa"; ctx.beginPath(); ctx.arc(ox - 3, oy - 3, 4, 0, 7); ctx.fill();
+  /* v17 環射星彈：四角星彈，金色吃武器特效色、冰藍光暈 */
+  for (i = 0; i < G.stars.length; i++) {
+    var stb = G.stars[i], stx = stb.x - camX + W / 2, sty = stb.y - camY + H / 2;
+    var sglow = ctx.createRadialGradient(stx, sty, 1, stx, sty, 22);
+    sglow.addColorStop(0, "rgba(" + SV2.tintRGB(t, "255,213,79") + ",0.85)");
+    sglow.addColorStop(1, "rgba(128,222,234,0)");
+    ctx.fillStyle = sglow; ctx.beginPath(); ctx.arc(stx, sty, 22, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(stx, sty); ctx.rotate(stb.ang);
+    ctx.fillStyle = "rgb(" + SV2.tintRGB(t, "255,213,79") + ")";
+    ctx.beginPath();
+    for (var sp2 = 0; sp2 < 8; sp2++) {
+      var spa = sp2 * Math.PI / 4, spr = sp2 % 2 === 0 ? 13 : 5;
+      if (sp2 === 0) ctx.moveTo(Math.cos(spa) * spr, Math.sin(spa) * spr);
+      else ctx.lineTo(Math.cos(spa) * spr, Math.sin(spa) * spr);
     }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#e0f7fa"; ctx.beginPath(); ctx.arc(0, 0, 3, 0, 7); ctx.fill();
+    ctx.restore();
   }
   /* 飛彈 */
   for (i = 0; i < G.projectiles.length; i++) {
     var pr = G.projectiles[i], prx = pr.x - camX + W / 2, pry = pr.y - camY + H / 2;
     var g2 = ctx.createRadialGradient(prx, pry, 1, prx, pry, 18);
-    g2.addColorStop(0, "rgba(234,128,252,0.95)"); g2.addColorStop(1, "rgba(234,128,252,0)");
+    g2.addColorStop(0, "rgba(" + SV2.weaponRGB(t) + ",0.95)"); g2.addColorStop(1, "rgba(234,128,252,0)");
     ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(prx, pry, 18, 0, 7); ctx.fill();
     ctx.fillStyle = "#f3e5f5"; ctx.beginPath(); ctx.arc(prx, pry, 5, 0, 7); ctx.fill();
   }
@@ -1147,7 +2540,7 @@ function draw(t) {
     var b = G.bolts[i];
     var x1 = b.x1 - camX + W / 2, y1 = b.y1 - camY + H / 2;
     var x2 = b.x2 - camX + W / 2, y2 = b.y2 - camY + H / 2;
-    ctx.strokeStyle = "rgba(255,241,118," + clamp(b.life / 0.16, 0, 1) + ")";
+    ctx.strokeStyle = "rgba(" + SV2.weaponRGB(t) + "," + clamp(b.life / 0.16, 0, 1) + ")";
     ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x1, y1);
     var seg = 5;
     for (var s2 = 1; s2 < seg; s2++) {
@@ -1156,6 +2549,57 @@ function draw(t) {
     }
     ctx.lineTo(x2, y2); ctx.stroke();
     ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 1.2; ctx.stroke();
+  }
+  /* v4 毒瓶拋物線與星箭 */
+  for (i = 0; i < G.lobs.length; i++) {
+    var lob = G.lobs[i];
+    if (lob.t < 0) continue;
+    var lf = clamp(lob.t / lob.dur, 0, 1);
+    var lx = lob.sx + (lob.tx - lob.sx) * lf - camX + W / 2;
+    var ly = lob.sy + (lob.ty - lob.sy) * lf - Math.sin(lf * Math.PI) * 90 - camY + H / 2;
+    ctx.fillStyle = "rgba(0,0,0,0.3)";
+    ctx.beginPath(); ctx.ellipse(lob.tx - camX + W / 2, lob.ty - camY + H / 2, 12, 5, 0, 0, 7); ctx.fill();
+    ctx.font = "20px system-ui, sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("🧪", lx, ly);
+  }
+  for (i = 0; i < G.meteors.length; i++) {
+    var met = G.meteors[i], metx = met.x - camX + W / 2, mety = met.y - camY + H / 2;
+    ctx.strokeStyle = "rgba(" + SV2.tintRGB(t, "255,213,79") + ",0.65)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(metx, mety, met.rad, met.rad * 0.42, 0, 0, 7); ctx.stroke();
+    if (met.delay <= 0 && !met.hit) {
+      var mf = clamp(met.t / met.fall, 0, 1);
+      var ax = metx + (1 - mf) * 130, ay = mety - (1 - mf) * 230;
+      ctx.strokeStyle = "rgba(" + SV2.tintRGB(t, "255,213,79") + ",0.95)"; ctx.lineWidth = 3.4; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(ax + 34, ay - 60); ctx.lineTo(ax, ay); ctx.stroke();
+      ctx.fillStyle = "#fff8e1";
+      ctx.beginPath(); ctx.arc(ax, ay, 4.6, 0, 7); ctx.fill();
+    }
+  }
+  for (i = 0; i < G.rings.length; i++) {
+    var ring = G.rings[i], ringx = ring.x - camX + W / 2, ringy = ring.y - camY + H / 2;
+    var ringA = clamp(ring.life / ring.max, 0, 1);
+    ctx.strokeStyle = "rgba(" + SV2.tintRGB(t, "255,213,79") + "," + (0.95 * ringA) + ")";
+    ctx.lineWidth = 5 * ringA + 1;
+    ctx.beginPath(); ctx.arc(ringx, ringy, Math.max(1, ring.r), 0, 7); ctx.stroke();
+  }
+  /* v5 回旋星刃：旋轉四角星刃，吃商城武器特效色 */
+  for (i = 0; i < G.blades.length; i++) {
+    var bld = G.blades[i], bldx = bld.x - camX + W / 2, bldy = bld.y - camY + H / 2;
+    var bg3 = ctx.createRadialGradient(bldx, bldy, 1, bldx, bldy, 26);
+    bg3.addColorStop(0, "rgba(" + SV2.tintRGB(t, "255,213,79") + ",0.85)");
+    bg3.addColorStop(1, "rgba(255,213,79,0)");
+    ctx.fillStyle = bg3; ctx.beginPath(); ctx.arc(bldx, bldy, 26, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(bldx, bldy); ctx.rotate(bld.angle);
+    ctx.fillStyle = "rgb(" + SV2.tintRGB(t, "255,213,79") + ")";
+    ctx.beginPath();
+    for (var bp = 0; bp < 8; bp++) {
+      var bpa = bp * Math.PI / 4, bpr = bp % 2 === 0 ? 17 : 6.5;
+      if (bp === 0) ctx.moveTo(Math.cos(bpa) * bpr, Math.sin(bpa) * bpr);
+      else ctx.lineTo(Math.cos(bpa) * bpr, Math.sin(bpa) * bpr);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fff8e1"; ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, 7); ctx.fill();
+    ctx.restore();
   }
   /* 粒子與飄字 */
   for (i = 0; i < G.particles.length; i++) {
@@ -1185,36 +2629,6 @@ function draw(t) {
     ctx.beginPath(); ctx.arc(fx, fy, 2.2, 0, 7); ctx.fill();
   }
   ctx.restore();
-  /* Boss 指引箭頭 */
-  /* Boss 活著且在畫面外才顯示，指向 Boss 方向，靠近就消失 */
-  /* 箭頭放在畫面邊緣，不會擋住中間戰鬥 */
-  if (G.boss && !G.boss.dead && G.state === "playing") {
-    var bx = G.boss.x - camX + W / 2;
-    var by = G.boss.y - camY + H / 2;
-    var out = bx < 90 || bx > W - 90 || by < 90 || by > H - 90;
-    if (out) {
-      var ang = Math.atan2(G.boss.y - G.player.y, G.boss.x - G.player.x);
-      var ax = W / 2 + Math.cos(ang) * (Math.min(W, H) / 2 - 70);
-      var ay = H / 2 + Math.sin(ang) * (Math.min(W, H) / 2 - 70);
-      var dist = Math.round(Math.hypot(G.boss.x - G.player.x, G.boss.y - G.player.y) / 50);
-      ctx.save();
-      ctx.translate(ax, ay);
-      ctx.rotate(ang);
-      ctx.fillStyle = "rgba(255,204,128,0.95)";
-      ctx.beginPath();
-      ctx.moveTo(18, 0);
-      ctx.lineTo(-10, -12);
-      ctx.lineTo(-4, 0);
-      ctx.lineTo(-10, 12);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-      ctx.fillStyle = "#ffd9a0";
-      ctx.font = "900 14px system-ui, 'PingFang TC', 'Microsoft JhengHei', sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("BOSS " + dist + "m", ax, ay + 34);
-    }
-  }
   /* 暗角 + 受傷紅閃 */
   var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.78);
   vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(2,12,8,0.5)");
@@ -1223,6 +2637,17 @@ function draw(t) {
     ctx.fillStyle = "rgba(211,47,47," + (G.flashRed * 0.55) + ")";
     ctx.fillRect(0, 0, W, H);
   }
+  /* v3 墨跡遮蔽（短暫、局部） */
+  for (i = 0; i < G.inks.length; i++) {
+    var ink = G.inks[i], ix = ink.x - camX + W / 2, iy = ink.y - camY + H / 2;
+    ctx.globalAlpha = clamp(ink.life / 2.4, 0, 1) * 0.72;
+    ctx.fillStyle = "#12002e";
+    ctx.beginPath(); ctx.arc(ix, iy, ink.r, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(ix + 62, iy + 28, ink.r * 0.55, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(ix - 58, iy + 36, ink.r * 0.48, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  drawDirectionArrows();
   /* 虛擬搖桿 */
   if (joy.active && G.state === "playing") {
     ctx.fillStyle = "rgba(255,255,255,0.10)";
@@ -1241,12 +2666,17 @@ function updateHud() {
   $("hpfill").style.width = clamp(p.hp / p.maxHp * 100, 0, 100) + "%";
   $("xpfill").style.width = clamp(p.xp / p.xpNext * 100, 0, 100) + "%";
   $("timer").textContent = fmtTime(G.time);
-  $("kills").textContent = "擊殺 " + G.kills;
+  $("kills").textContent = "擊破 " + G.kills;
+  var dashBtn = $("btnDash");
+  if (dashBtn) {
+    dashBtn.classList.toggle("cd", p.dashCd > 0);
+    dashBtn.textContent = p.dashCd > 0 ? Math.ceil(p.dashCd) : "💨";
+  }
   if (G.boss && !G.boss.dead)
     $("bossfill").style.width = clamp(G.boss.hp / G.boss.maxHp * 100, 0, 100) + "%";
 }
 function updateWeaponChips() {
-  var names = { missile: "🔮 飛彈", orb: "🌀 寶珠", lightning: "⚡ 閃電" };
+  var names = { missile: "🔮 飛彈", orb: "✨ 環射", lightning: "⚡ 閃電", poison: "🧪 毒液", meteor: "🌠 箭雨", boomerang: "🪃 星刃" };
   var html = "";
   for (var k in names) {
     if (G.weapons[k] > 0) html += '<span class="wchip">' + names[k] + " <b>Lv." + G.weapons[k] + "</b></span>";
@@ -1259,30 +2689,47 @@ function updateWeaponChips() {
 }
 
 /* ---------------- 流程控制 ---------------- */
-function startGame() {
+function startGame(mapIdOverride) {
+  if (AI_TEST.active && typeof mapIdOverride !== "number") {
+    if (typeof SV2 !== "undefined") SV2.toast("AI 全自動測試中，先停止測試");
+    return;
+  }
   AudioSys.init();
+  aiHumanResetRun(); /* v17 貪吃計數每局重置，全自動測試每張地圖各自計 */
   G = newGame();
+  G.mapId = (typeof mapIdOverride === "number" && MAPS[mapIdOverride]) ? mapIdOverride : SV2.getSelectedMap();
+  SV2.applyPermanent();
   G.state = "playing";
   $("menu").classList.remove("on");
   $("result").classList.remove("on");
   $("pauseMenu").classList.remove("on");
+  $("confirmMenu").classList.remove("on");
   $("levelup").classList.remove("on");
   $("bossbar").classList.remove("on");
-  $("timerSub").textContent = "撐到 5:00，森林魔像現身";
+  $("timerSub").textContent = curMap().icon + " " + curMap().name + " · 撐到 5:00，" + curMap().bossName + "現身";
   $("hud").classList.add("on");
   $("btnPause").textContent = "⏸";
-  for (var i = 0; i < 10; i++) spawnEnemy("slime");
+  /* v11 開局圍一圈6隻：4基本+2快速，馬上有得打；測法=開局數場上怪與種類 */
+  var rt0 = regularTypes();
+  for (var i = 0; i < 6; i++) {
+    var oe = spawnEnemy(i < 4 ? rt0[0] : rt0[rt0.length - 1]);
+    var oa = (i / 6) * Math.PI * 2, od = Math.hypot(W, H) / 2 + 60;
+    oe.x = G.player.x + Math.cos(oa) * od; oe.y = G.player.y + Math.sin(oa) * od;
+  }
   updateWeaponChips(); updateHud();
 }
 function endGame(win) {
+  if (G.state !== "playing") return;
+  if (AIPilot.on) aiSetOn(false); /* v8 結局自動關AI */
   G.state = win ? "win" : "over";
+  SV2.settleRun(win);
   if (win) { AudioSys.win(); burst(G.player.x, G.player.y, 80, "#ffe082", 340); }
   else { AudioSys.lose(); burst(G.player.x, G.player.y, 50, "#b39ddb", 260); G.shake = 16; }
-  $("resultTitle2").textContent = win ? "🎉 通關！森林恢復和平" : "💀 小魔法師倒下了";
+  $("resultTitle2").textContent = win ? "🎉 通關！" + curMap().name : "💀 小魔法師倒下了";
   $("resultTitle2").style.color = win ? "#ffe082" : "#ef9a9a";
   $("resultSub").textContent = win
-    ? "你擊敗了森林魔像，螢火蟲們為你點亮回家的路。"
-    : (G.bossSpawned ? "就差一點！下次記得把武器升滿再挑戰魔像。" : "怪物太多了……升級時優先補齊三種武器會更穩。");
+    ? "你擊敗了" + curMap().bossName + (G.mapId < 6 ? "，下一張地圖已解鎖！" : "，六張地圖全制霸！")
+    : (G.bossSpawned ? "就差一點！下次記得把武器升滿再挑戰 Boss。" : "怪物太多了……升級時多補幾種武器會更穩。");
   $("stTime").textContent = fmtTime(G.time);
   $("stKills").textContent = G.kills;
   $("stLevel").textContent = "Lv." + G.player.level;
@@ -1290,34 +2737,109 @@ function endGame(win) {
 }
 function winGame() { if (G.state === "playing") endGame(true); }
 function loseGame() { if (G.state === "playing") endGame(false); }
-/* 空白鍵衝刺 */
-/* 按空白鍵向移動方向衝 180px，耗時 0.15 秒，冷卻 2 秒 */
-/* 衝刺這版不無敵，只加速，下一版要無敵再單獨改 */
-function tryDash() {
-  if (G.state !== "playing") return;
+/* v6 空白衝刺：朝移動方向（靜止朝最後面向），冷卻2秒、無敵0.25秒 */
+function tryDash(dir) {
   var p = G.player;
-  if (p.dashCd > 0) return;
-  var mv = moveVector();
-  var dx = mv.x, dy = mv.y;
-  if (!dx && !dy) { dx = p.face; dy = 0; }
-  var l = Math.hypot(dx, dy) || 1;
-  p.dashX = dx / l;
-  p.dashY = dy / l;
-  p.dashTime = 0.15;
-  p.dashCd = 2;
+  if (G.state !== "playing" || p.dashCd > 0 || p.dashT > 0) return false;
+  var mv = (dir && (dir.x || dir.y)) ? dir : moveVector(), dx, dy;
+  if (mv.x || mv.y) { var l = Math.hypot(mv.x, mv.y) || 1; dx = mv.x / l; dy = mv.y / l; }
+  else { dx = p.lastMoveX; dy = p.lastMoveY; }
+  p.dashDx = dx; p.dashDy = dy;
+  p.dashT = 0.25; p.dashCd = 2;
+  if (dx) p.face = dx > 0 ? 1 : -1;
+  AudioSys.sweep(600, 1400, 0.16, "sine", 0.06);
+  return true;
 }
-/* 說明開關 */
-/* 說明打開時切到 help 狀態，遊戲暫停，關掉回到 playing */
-var helpPrevState = "playing";
-function toggleHelp() {
-  if (G.state === "playing" || G.state === "paused" || G.state === "menu") {
-    helpPrevState = G.state;
-    G.state = "help";
-    $("help").classList.add("on");
-  } else if (G.state === "help") {
-    $("help").classList.remove("on");
-    G.state = helpPrevState;
+/* v4 回標題＋v6 雙層確認：第一層確定離開→第二層真的要離開嗎，任一層繼續都回原狀態不跳秒 */
+/* v14 重新開始比照回標題雙層確認防誤觸：同一確認窗、confirmMode 分流，DEV 面板不動 */
+function showConfirmStage(stage) {
+  G.confirmStage = stage;
+  if (G.confirmMode === "restart") {
+    if (stage === 2) {
+      $("confirmTitle").textContent = "↻ 真的要重新開始嗎？";
+      $("confirmSub").textContent = "這一局的進度不會結算星塵幣，確定要重開同一張地圖？";
+      $("btnLeave").textContent = "真的重開";
+    } else {
+      $("confirmTitle").textContent = "↻ 重新開始？";
+      $("confirmSub").textContent = "確定要放棄這一局、重新開始嗎？目前進度不會結算星塵幣。";
+      $("btnLeave").textContent = "確定重開";
+    }
+  } else if (stage === 2) {
+    $("confirmTitle").textContent = "🏠 真的要離開嗎？";
+    $("confirmSub").textContent = "這一局的進度不會結算星塵幣，確定要回標題？";
+    $("btnLeave").textContent = "真的離開";
+  } else {
+    $("confirmTitle").textContent = "🏠 回到標題？";
+    $("confirmSub").textContent = "確定要離開這一局嗎？目前進度不會結算星塵幣。";
+    $("btnLeave").textContent = "確定離開";
   }
+  $("btnStay").textContent = "繼續遊戲";
+}
+function openConfirm(mode) {
+  if (AI_TEST.active) {
+    if (typeof SV2 !== "undefined") SV2.toast("AI 全自動測試中，先停止測試");
+    return false;
+  }
+  if (G.state !== "playing" && G.state !== "paused") return false;
+  G.confirmMode = mode === "restart" ? "restart" : "leave";
+  G.confirmFrom = G.state;
+  G.state = "confirm";
+  joy.active = false; joy.dx = 0; joy.dy = 0;
+  showConfirmStage(1);
+  $("confirmMenu").classList.add("on");
+  return true;
+}
+function confirmLeaveStep() {
+  if (G.state !== "confirm") return false;
+  if (G.confirmStage === 1) { showConfirmStage(2); return true; }
+  if (G.confirmMode === "restart") return restartRun();
+  return leaveToTitle();
+}
+function restartRun() {
+  if (G.state !== "confirm" || G.confirmStage !== 2 || G.confirmMode !== "restart") return false;
+  if (AI_TEST.active) return false;
+  var mapId = G.mapId;
+  if (AIPilot.on) aiSetOn(false);
+  SV2.abandonRun();
+  startGame(mapId);
+  return true;
+}
+function cancelConfirm() {
+  if (G.state !== "confirm") return false;
+  G.confirmStage = 0;
+  $("confirmMenu").classList.remove("on");
+  G.state = G.confirmFrom === "paused" ? "paused" : "playing";
+  if (G.state === "paused") { $("pauseMenu").classList.add("on"); $("btnPause").textContent = "▶"; }
+  else $("btnPause").textContent = "⏸";
+  return true;
+}
+function menuScene() {
+  for (var i = 0; i < 7; i++) {
+    var e = spawnEnemy(i % 3 === 2 ? "goblin" : "slime");
+    e.x = (Math.random() - 0.5) * 900; e.y = (Math.random() - 0.5) * 600;
+    e.speed = 26;
+  }
+  G.weapons.orb = 1;
+}
+function leaveToTitle() {
+  if (G.state !== "confirm" || G.confirmStage !== 2) return false; /* v6 只有第二層真的離開才走 */
+  if (AIPilot.on) aiSetOn(false); /* v8 回標題自動關AI */
+  SV2.abandonRun();
+  G = newGame();
+  G.mapId = SV2.getSelectedMap();
+  G.state = "menu";
+  menuScene();
+  $("confirmMenu").classList.remove("on");
+  $("pauseMenu").classList.remove("on");
+  $("levelup").classList.remove("on");
+  $("result").classList.remove("on");
+  $("bossbar").classList.remove("on");
+  $("hud").classList.remove("on");
+  $("btnPause").textContent = "⏸";
+  $("menu").classList.add("on");
+  SV2.refreshAll();
+  SV2.toast("已回到標題，本局不結算");
+  return true;
 }
 function togglePause() {
   if (G.state === "playing") {
@@ -1332,34 +2854,45 @@ function togglePause() {
 }
 function toggleMute() {
   AudioSys.init();
-  $("btnMute").textContent = AudioSys.toggleMute() ? "🔇" : "🔊";
+  var _m = AudioSys.toggleMute(); $("btnMute").textContent = _m ? "🔇" : "🔊"; SV2.setMuted(_m);
 }
 $("btnStart").addEventListener("click", startGame);
 $("btnAgain").addEventListener("click", startGame);
 $("btnResume").addEventListener("click", togglePause);
-$("btnRestart2").addEventListener("click", startGame);
-$("btnPause").addEventListener("click", function () { if (G.state === "playing" || G.state === "paused") togglePause(); });
+$("btnRestart2").addEventListener("click", function () { openConfirm("restart"); });
+$("btnPause").addEventListener("click", function () {
+  if (G.state === "playing" || G.state === "paused") togglePause();
+  else if (G.state === "confirm") cancelConfirm();
+  else SV2.toast("這一局已結束");
+});
+$("btnHome").addEventListener("click", function () {
+  if (!openConfirm() && !AI_TEST.active) SV2.toast(G.state === "levelup" ? "先選一項強化，再回標題" : "這一局已結束");
+});
+$("btnHomePause").addEventListener("click", function () { openConfirm(); });
+$("btnStay").addEventListener("click", cancelConfirm);
+$("btnLeave").addEventListener("click", confirmLeaveStep);
+$("btnDash").addEventListener("pointerdown", function (e) { e.preventDefault(); e.stopPropagation(); tryDash(); });
+/* v3 暫停遮罩點畫面繼續（重新開始/回標題鈕除外） */
+$("pauseMenu").addEventListener("click", function (e) {
+  if (e.target && (e.target.id === "btnRestart2" || e.target.id === "btnHomePause")) return;
+  if (G.state === "paused") togglePause();
+});
 $("btnMute").addEventListener("click", toggleMute);
-$("btnHelp").addEventListener("click", toggleHelp);
-$("btnHelpClose").addEventListener("click", toggleHelp);
 
 /* 主選單背景：先放幾隻史萊姆散步當活背景 */
-(function menuScene() {
-  for (var i = 0; i < 7; i++) {
-    var e = spawnEnemy(i % 3 === 2 ? "goblin" : "slime");
-    e.x = (Math.random() - 0.5) * 900; e.y = (Math.random() - 0.5) * 600;
-    e.speed = 26;
-  }
-  G.weapons.orb = 1; /* 主選單展示寶珠 */
-})();
+menuScene();
 
 var lastTs = 0;
 function frame(ts) {
   requestAnimationFrame(frame);
+  if (BG_RUN.timer) { lastTs = ts; return; } /* v18 背景計時器運行中，前景迴圈不雙跑 */
   var dt = Math.min(0.033, (ts - lastTs) / 1000 || 0.016);
   lastTs = ts;
   var t = ts / 1000;
-  if (G.state === "playing") { update(dt); updateHud(); }
+  if (AI_TEST.active && G.state === "menu") aiTestStop();
+  else if (AI_TEST.active && (G.state === "playing" || G.state === "levelup")) { aiTestFrame(dt); if (G.state === "playing" || G.state === "levelup") updateHud(); }
+  else if (AI_TEST.active && (G.state === "win" || G.state === "over")) aiTestAdvance();
+  else if (G.state === "playing") { update(dt); updateHud(); }
   else if (G.state === "menu") {
     G.orbAngle += dt * 2.2;
     G.enemies.forEach(function (e) {
@@ -1369,8 +2902,6 @@ function frame(ts) {
       else { e.x += -dy / l * e.speed * 0.7 * dt; e.y += dx / l * e.speed * 0.7 * dt; }
     });
     updateFx(dt);
-  } else if (G.state === "help") {
-    updateFx(dt);
   } else if (G.state === "win" || G.state === "over") {
     updateFx(dt);
   }
@@ -1378,17 +2909,1004 @@ function frame(ts) {
 }
 requestAnimationFrame(frame);
 
+/* v18 DEV 背景運行（預設關，不進存檔）：為什麼=使用者想切分頁做別的事時 AI 測試/操控繼續跑；
+   行為=開關開且分頁隱藏且 AI 操控或全自動測試進行中，改 setInterval 續跑邏輯不繪圖，
+   以真實經過時間子步進（全自動測試套速度倍率），單次補跑遊戲時間上限 10 秒防螺旋；
+   玩家正常遊玩（無 AI）切分頁照樣凍結。恢復可見停計時器並重置時間戳不跳秒；
+   瀏覽器背景節流使實際速度可能低於倍率，報告以遊戲時間為準；
+   測法=headless 模擬隱藏/可見與開關/AI 組合，實玩切分頁回來看報告進度 */
+var BG_RUN = { on: false, timer: null, last: 0 };
+function bgRunEligible() {
+  if (!BG_RUN.on || !document.hidden) return false;
+  if (AI_TEST.active) return true;
+  return AIPilot.on && (G.state === "playing" || G.state === "levelup");
+}
+function bgRunStop() {
+  if (BG_RUN.timer) { clearInterval(BG_RUN.timer); BG_RUN.timer = null; }
+}
+function bgRunSet(on) {
+  BG_RUN.on = !!on;
+  var btn = document.getElementById("devBgRun");
+  if (btn) btn.textContent = "🌙 背景運行：" + (BG_RUN.on ? "開" : "關");
+  if (!BG_RUN.on) bgRunStop(); else bgRunMaybeStart();
+  return BG_RUN.on;
+}
+function bgRunMaybeStart() {
+  if (BG_RUN.timer || !bgRunEligible()) return false;
+  BG_RUN.last = Date.now();
+  BG_RUN.timer = setInterval(bgRunTick, 100);
+  return true;
+}
+function bgRunTick() {
+  if (!bgRunEligible()) { bgRunStop(); return; }
+  var now = Date.now();
+  var elapsed = (now - BG_RUN.last) / 1000;
+  BG_RUN.last = now;
+  if (!(elapsed > 0)) return;
+  if (AI_TEST.active) {
+    if (G.state === "menu") { aiTestStop(); bgRunStop(); return; }
+    if (G.state === "win" || G.state === "over") aiTestAdvance();
+    else aiTestFrame(Math.min(elapsed, 10 / AI_TEST.speed));
+  } else {
+    var gameDt = Math.min(elapsed, 10);
+    var steps = Math.max(1, Math.ceil(gameDt / (1 / 60)));
+    var stepDt = gameDt / steps;
+    for (var i = 0; i < steps; i++) {
+      if (G.state === "levelup") aiTestPickAll(); /* 背景選牌不等節流計時器，防卡死 */
+      if (G.state !== "playing") break;
+      update(stepDt);
+    }
+    if (G.state === "levelup") aiTestPickAll();
+  }
+  if (!bgRunEligible()) bgRunStop(); /* 局結束/AI 關閉/測試跑完即停，不空轉 */
+}
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) bgRunMaybeStart();
+  else {
+    bgRunStop();
+    lastTs = (typeof performance !== "undefined" && performance.now) ? performance.now() : 0;
+  }
+});
+
 /* 供測試探針讀取狀態 */
 window.SurvivorGame = {
   state: function () {
     return { state: G.state, time: G.time, kills: G.kills, level: G.player.level,
       hp: G.player.hp, enemies: G.enemies.length, weapons: G.weapons, boss: !!G.boss };
   },
-  start: startGame
+  start: startGame,
+  maps: MAPS,
+  _test: { frontalMul: frontalMul, hurtPlayer: hurtPlayer, togglePause: togglePause,
+    openConfirm: openConfirm, cancelConfirm: cancelConfirm, leaveToTitle: leaveToTitle, confirmLeaveStep: confirmLeaveStep, tryDash: tryDash,
+    updateWeapons: updateWeapons, densestPoint: densestPoint, openLevelUp: openLevelUp,
+    getChoices: function () { return currentChoices; },
+    UPGRADES: UPGRADES, ORB: ORB, aiMoveVector: aiMoveVector, aiHumanSet: aiHumanSet, aiHumanResetRun: aiHumanResetRun, getAIPilot: function () { return AIPilot; }, POISON: POISON, METEOR: METEOR, BOOMERANG: BOOMERANG, FLAME: FLAME,
+    getG: function () { return G; }, spawnEnemy: spawnEnemy, damageEnemy: damageEnemy, killEnemy: killEnemy, update: update, draw: draw, spawnBoss: spawnBoss,
+    aiTestStepCount: aiTestStepCount, aiTestMinuteAverages: aiTestMinuteAverages, aiTestFormatReport: aiTestFormatReport, aiTestMinuteHp: aiTestMinuteHp, aiTestTrackDamage: aiTestTrackDamage, aiTestTrackSkill: aiTestTrackSkill, aiTestSkillText: aiTestSkillText, restartRun: restartRun,
+    getAITest: function () { return AI_TEST; }, aiTestStart: aiTestStart, aiTestStop: aiTestStop, aiTestRequestStop: aiTestRequestStop, aiTestSummaryText: aiTestSummaryText, aiTestFrame: aiTestFrame,
+    bgRunSet: bgRunSet, bgRunTick: bgRunTick, bgRunMaybeStart: bgRunMaybeStart, bgRunStop: bgRunStop, getBgRun: function () { return BG_RUN; } }
 };
 </script>
-<!-- Cloudflare Web Analytics -->
+<script>
+"use strict";
+/* ================= v2 附加系統：商城/存檔/每日/成就/DEV =================
+   為什麼：局外成長與收藏，不改核心玩法數值。
+   動到什麼：SAVE 物件、星塵幣錢包、裝備外觀、永久強化倍率。
+   怎麼測：結算明細、購買裝備、存檔碼往返、每日領取，見 HANDOFF_v2.md。 */
+var SV2 = (function () {
+  var LS_KEY = "luciffar-survivor-autosave-v2";
+  var DEV_SALT = "bHVjaWZmYXItZ2Vtc3RvbmUtZW5n";
+  var DEV_HASH = "mcISXcb7yTw8uuISIWU0O1qc68njRhZv1LHMS3WpJMQ=";
+
+  /* 商城目錄：永久強化在最上方（紅字），其餘外觀與夥伴 */
+  var PERM = [
+    { id: "patk", icon: "⚔️", name: "攻擊強化", desc: "所有武器傷害 +5%／級", prices: [2000, 4000, 8000] },
+    { id: "php", icon: "❤️", name: "生命強化", desc: "生命上限 +10／級", prices: [1500, 3000, 6000] },
+    { id: "pspd", icon: "🍃", name: "疾風強化", desc: "移動速度 +3%／級", prices: [2000, 5000] },
+    { id: "pmag", icon: "🧲", name: "磁力強化", desc: "經驗寶石拾取範圍 +15%／級", prices: [1500, 4000] },
+    { id: "pxp", icon: "💎", name: "經驗強化", desc: "經驗值 +5%／級", prices: [2500, 6500] }
+  ];
+  var ITEMS = [
+    { id: "badge_star", cat: "badge", icon: "✨", name: "星芒髮夾", price: 100, desc: "入門小物，顯示在選單與 HUD" },
+    { id: "badge_leaf", cat: "badge", icon: "🌿", name: "森林小徽章", price: 150, desc: "入門小物，顯示在選單與 HUD" },
+    { id: "robe_blue", cat: "robe", icon: "🔵", name: "冰藍法袍", price: 3000, desc: "法袍換冰藍色", c1: "#1565c0", c2: "#42a5f5", hat: "#0d47a1" },
+    { id: "robe_purple", cat: "robe", icon: "🟣", name: "星紫法袍", price: 8000, desc: "法袍換星紫色", c1: "#6a1b9a", c2: "#ab47bc", hat: "#4a148c" },
+    { id: "robe_gold", cat: "robe", icon: "👑", name: "黃金法袍", price: 20000, desc: "法袍換黃金色", c1: "#f9a825", c2: "#ffd54f", hat: "#f57f17" },
+    { id: "wep_blue", cat: "weapon", icon: "🔵", name: "冰藍魔彈", price: 2000, desc: "武器特效換冰藍色", rgb: "66,165,245", col: "#42a5f5" },
+    { id: "wep_purple", cat: "weapon", icon: "🟣", name: "紫電魔彈", price: 6000, desc: "武器特效換紫色", rgb: "171,71,188", col: "#ab47bc" },
+    { id: "wep_rainbow", cat: "weapon", icon: "🌈", name: "彩虹魔彈", price: 15000, desc: "武器特效彩虹變色", rgb: "rainbow", col: "rainbow" },
+    { id: "aura_wind", cat: "aura", icon: "🍃", name: "微風光暈", price: 2500, desc: "腳下微風光圈", rgb: "129,199,132" },
+    { id: "aura_star", cat: "aura", icon: "✨", name: "星芒光暈", price: 7000, desc: "腳下星芒光圈", rgb: "255,213,79" },
+    { id: "aura_plate", cat: "aura", icon: "🌌", name: "星盤光暈", price: 18000, desc: "腳下星盤光圈", rgb: "100,181,246" },
+    { id: "frame_forest", cat: "frame", icon: "🌲", name: "森林邊框", price: 5000, desc: "畫面森林邊框", cls: "frame-forest" },
+    { id: "frame_moon", cat: "frame", icon: "🌙", name: "月夜邊框", price: 12000, desc: "畫面月夜邊框", cls: "frame-moon" },
+    { id: "frame_star", cat: "frame", icon: "🌌", name: "星盤邊框", price: 30000, desc: "畫面星盤金邊框", cls: "frame-star" },
+    { id: "comp_mei", cat: "companion", icon: "🍓", name: "小莓", price: 0, desc: "在左下角陪伴你的夥伴", lines: ["加油加油！", "寶石在那邊！", "我陪你撐到最後！"] },
+    { id: "comp_sakura", cat: "companion", icon: "🌸", name: "小櫻", price: 10000, desc: "在左下角陪伴你的夥伴", lines: ["櫻花開了呢。", "小心哥布林！", "你越來越強了。"] },
+    { id: "comp_rin", cat: "companion", icon: "❄️", name: "凜", price: 30000, desc: "在左下角陪伴你的夥伴", lines: ["冷靜走位。", "Boss 快來了。", "不錯的節奏。"] },
+    { id: "comp_alice", cat: "companion", icon: "🎀", name: "愛麗絲", price: 50000, desc: "在左下角陪伴你的夥伴", lines: ["森林像夢一樣。", "跟我來這邊！", "魔像不可怕的。"] },
+    { id: "comp_lilith", cat: "companion", icon: "🦇", name: "莉莉絲", price: 100000, desc: "在左下角陪伴你的夥伴", lines: ["呵呵，怪物真多。", "讓牠們見識星盤之力。", "你值得這份力量。"] }
+  ];
+  var CATS = [
+    { id: "badge", name: "✨ 入門小物" }, { id: "robe", name: "🧙 法袍造型" },
+    { id: "weapon", name: "🔮 武器特效" }, { id: "aura", name: "💫 光暈" },
+    { id: "frame", name: "🖼️ 海景邊框" }, { id: "companion", name: "💖 夥伴" }
+  ];
+  var DAILY = [
+    { id: "run", name: "完成 1 局", target: 1, reward: 200 },
+    { id: "kills", name: "單日擊破 300 隻", target: 300, reward: 200 },
+    { id: "survive", name: "單局存活 3 分鐘", target: 1, reward: 200 },
+    { id: "levelups", name: "單日升級 10 次", target: 10, reward: 200 },
+    { id: "win", name: "通關 1 次", target: 1, reward: 200 }
+  ];
+  var ACH = [
+    { id: "first_run", icon: "🌱", name: "初入森林", desc: "完成第 1 局", reward: 100 },
+    { id: "first_win", icon: "🌳", name: "森林守護者", desc: "第一次通關", reward: 500 },
+    { id: "wins5", icon: "🏅", name: "常勝魔法師", desc: "通關 5 次", reward: 800 },
+    { id: "wins20", icon: "👑", name: "森林傳說", desc: "通關 20 次", reward: 1200 },
+    { id: "kills1k", icon: "⚔️", name: "千人斬", desc: "累計擊破 1,000", reward: 200 },
+    { id: "kills10k", icon: "🗡️", name: "萬人斬", desc: "累計擊破 10,000", reward: 800 },
+    { id: "kills50k", icon: "💀", name: "怪物剋星", desc: "累計擊破 50,000", reward: 1000 },
+    { id: "surv3", icon: "⏱️", name: "撐過三分鐘", desc: "單局存活 3:00", reward: 150 },
+    { id: "surv5", icon: "🔔", name: "魔像現身", desc: "單局存活到 5:00", reward: 300 },
+    { id: "lv10", icon: "✨", name: "小有成就", desc: "單局到達 Lv.10", reward: 200 },
+    { id: "lv15", icon: "🌟", name: "大魔法師", desc: "單局到達 Lv.15", reward: 300 },
+    { id: "boss", icon: "🌲", name: "伐木工", desc: "擊敗森林魔像", reward: 400 },
+    { id: "shop5", icon: "🛒", name: "收藏家", desc: "擁有 5 件商城物品", reward: 200 },
+    { id: "comp", icon: "💖", name: "有伴了", desc: "擁有付費夥伴", reward: 200 },
+    { id: "perm5", icon: "🔥", name: "越打越強", desc: "永久強化總等級 5", reward: 300 },
+    { id: "daily_all", icon: "📅", name: "全勤獎", desc: "每日任務全清一次", reward: 350 },
+    { id: "map2", icon: "❄️", name: "雪原征服者", desc: "通關星夜雪原", reward: 300 },
+    { id: "map3", icon: "🌋", name: "裂谷征服者", desc: "通關熔岩裂谷", reward: 500 },
+    { id: "map4", icon: "🌊", name: "深海征服者", desc: "通關深海遺跡", reward: 800 },
+    { id: "map5", icon: "🪦", name: "墓園征服者", desc: "通關亡靈墓園", reward: 1200 },
+    { id: "map6", icon: "🌌", name: "星盤征服者", desc: "通關星盤祭壇", reward: 2000 }
+  ];
+
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+  function defaultSave() {
+    return {
+      v: 2, game: "survivor", coins: 0, owned: ["comp_mei"],
+      equipped: { badge: null, robe: null, weapon: null, aura: null, frame: null, companion: "comp_mei" },
+      perm: { patk: 0, php: 0, pspd: 0, pmag: 0, pxp: 0 },
+      stats: { runs: 0, wins: 0, bestTime: 0, totalKills: 0 },
+      daily: { date: todayStr(), prog: {}, claimed: {} },
+      ach: {}, muted: false, unlockedMap: 1, clearedMaps: [], selectedMap: 1
+    };
+  }
+  var SAVE = defaultSave();
+  var run = { settled: false, levelUps: 0 };
+  var compPos = { x: -46, y: 26 };
+
+  function itemById(id) {
+    for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i];
+    return null;
+  }
+  function permById(id) {
+    for (var i = 0; i < PERM.length; i++) if (PERM[i].id === id) return PERM[i];
+    return null;
+  }
+  function shopTotal() {
+    var t = 0, i, j;
+    for (i = 0; i < PERM.length; i++) for (j = 0; j < PERM[i].prices.length; j++) t += PERM[i].prices[j];
+    for (i = 0; i < ITEMS.length; i++) t += ITEMS[i].price;
+    return t;
+  }
+  /* 結算公式：擊破上限 600、存活分鐘上限 250、通關 300 */
+  function settlement(kills, seconds, win, mapId) {
+    var k = Math.min(600, Math.max(0, Math.floor(kills)));
+    var mins = Math.min(5, Math.floor(seconds / 60));
+    var timeBonus = Math.min(250, mins * 50);
+    var winBonus = win ? 300 : 0;
+    var mapBonus = win && typeof MAPS !== "undefined" && MAPS[mapId] ? MAPS[mapId].bonus : 0;
+    return { killCoins: k, timeBonus: timeBonus, winBonus: winBonus, mapBonus: mapBonus,
+      total: k + timeBonus + winBonus + mapBonus };
+  }
+  /* 存檔檢查碼：輕防竄改，改數字就對不上 */
+  function checkOf(obj) {
+    var s = JSON.stringify([obj.coins, obj.owned, obj.perm, obj.stats]) + "|LuciffarSurvivor2026";
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16);
+  }
+  function exportData() {
+    var d = JSON.parse(JSON.stringify(SAVE));
+    d.savedAt = new Date().toISOString();
+    d.check = checkOf(d);
+    return d;
+  }
+  function validSave(d) {
+    if (!d || d.game !== "survivor" || d.v !== 2) return false;
+    if (typeof d.coins !== "number" || !isFinite(d.coins) || d.coins < 0) return false;
+    if (!Array.isArray(d.owned) || !d.perm || !d.stats) return false;
+    return d.check === checkOf(d);
+  }
+  function applySave(d) {
+    var base = defaultSave();
+    SAVE = base;
+    SAVE.coins = Math.floor(d.coins);
+    SAVE.owned = d.owned.filter(function (id) { return !!itemById(id); });
+    if (SAVE.owned.indexOf("comp_mei") < 0) SAVE.owned.push("comp_mei");
+    if (d.equipped) for (var c in SAVE.equipped) {
+      var id = d.equipped[c];
+      SAVE.equipped[c] = (id && SAVE.owned.indexOf(id) >= 0) ? id : SAVE.equipped[c];
+    }
+    for (var p in SAVE.perm) {
+      var def = permById(p);
+      SAVE.perm[p] = Math.max(0, Math.min(def.prices.length, Math.floor(d.perm[p] || 0)));
+    }
+    for (var k in SAVE.stats) SAVE.stats[k] = Math.max(0, Number(d.stats[k] || 0));
+    if (d.daily && d.daily.date === todayStr()) SAVE.daily = d.daily;
+    SAVE.ach = d.ach || {};
+    SAVE.muted = !!d.muted;
+    /* v3 地圖進度：v2 舊存檔沒有這些欄位，給預設值 */
+    SAVE.unlockedMap = Math.max(1, Math.min(6, Math.floor(d.unlockedMap || 1)));
+    SAVE.clearedMaps = Array.isArray(d.clearedMaps)
+      ? d.clearedMaps.filter(function (m, idx, arr) { return m >= 1 && m <= 6 && arr.indexOf(m) === idx; }) : [];
+    SAVE.selectedMap = Math.max(1, Math.min(SAVE.unlockedMap, Math.floor(d.selectedMap || 1)));
+    refreshAll();
+  }
+  function autosave() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(exportData())); } catch (e) { /* 儲存不可用時不擋遊戲 */ }
+  }
+  function loadAutosave() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (!raw) return false;
+      var d = JSON.parse(raw);
+      if (!validSave(d)) return false;
+      applySave(d);
+      return true;
+    } catch (e) { return false; }
+  }
+  function encodeCode() {
+    return "LUCISUR1." + btoa(unescape(encodeURIComponent(JSON.stringify(exportData()))));
+  }
+  function decodeCode(str) {
+    str = String(str || "").trim();
+    if (str.indexOf("LUCISUR1.") !== 0) return null;
+    try {
+      var d = JSON.parse(decodeURIComponent(escape(atob(str.slice(9)))));
+      return validSave(d) ? d : null;
+    } catch (e) { return null; }
+  }
+  /* 每日任務：跨日重置，完成自動領取且只領一次 */
+  function dailyResetIfNeeded() {
+    if (SAVE.daily.date !== todayStr()) SAVE.daily = { date: todayStr(), prog: {}, claimed: {} };
+  }
+  function aiTestActive() {
+    return typeof AI_TEST !== "undefined" && !!AI_TEST.active;
+  }
+  function dailyAdd(id, amt) {
+    if (aiTestActive()) return 0;
+    dailyResetIfNeeded();
+    SAVE.daily.prog[id] = (SAVE.daily.prog[id] || 0) + amt;
+    var gained = 0;
+    DAILY.forEach(function (t) {
+      if (!SAVE.daily.claimed[t.id] && (SAVE.daily.prog[t.id] || 0) >= t.target) {
+        SAVE.daily.claimed[t.id] = true;
+        SAVE.coins += t.reward;
+        gained += t.reward;
+        toast("📅 每日任務完成：" + t.name + " +" + t.reward + " 星塵幣");
+      }
+    });
+    if (DAILY.every(function (t) { return SAVE.daily.claimed[t.id]; })) unlockAch("daily_all");
+    if (gained > 0) { autosave(); refreshWallet(); }
+    return gained;
+  }
+  /* 成就：解鎖只給一次獎勵 */
+  function unlockAch(id) {
+    if (aiTestActive()) return 0;
+    if (SAVE.ach[id]) return 0;
+    var a = null;
+    ACH.forEach(function (x) { if (x.id === id) a = x; });
+    if (!a) return 0;
+    SAVE.ach[id] = true;
+    SAVE.coins += a.reward;
+    toast("🏆 成就解鎖：" + a.name + " +" + a.reward + " 星塵幣");
+    autosave(); refreshWallet();
+    return a.reward;
+  }
+  function checkAchievements(ctx) {
+    if (SAVE.stats.runs >= 1) unlockAch("first_run");
+    if (SAVE.stats.wins >= 1) { unlockAch("first_win"); unlockAch("boss"); }
+    if (SAVE.stats.wins >= 5) unlockAch("wins5");
+    if (SAVE.stats.wins >= 20) unlockAch("wins20");
+    if (SAVE.stats.totalKills >= 1000) unlockAch("kills1k");
+    if (SAVE.stats.totalKills >= 10000) unlockAch("kills10k");
+    if (SAVE.stats.totalKills >= 50000) unlockAch("kills50k");
+    if (ctx) {
+      if (ctx.time >= 180) unlockAch("surv3");
+      if (ctx.time >= 300) unlockAch("surv5");
+      if (ctx.level >= 10) unlockAch("lv10");
+      if (ctx.level >= 15) unlockAch("lv15");
+    }
+    if (SAVE.owned.length >= 5) unlockAch("shop5");
+    if (SAVE.owned.some(function (id) { var it = itemById(id); return it && it.cat === "companion" && it.price > 0; })) unlockAch("comp");
+    var permTotal = 0;
+    for (var p in SAVE.perm) permTotal += SAVE.perm[p];
+    if (permTotal >= 5) unlockAch("perm5");
+  }
+  /* 商城購買/裝備：錢不夠不扣款，買了自動裝備 */
+  function buyItem(id) {
+    var it = itemById(id);
+    if (!it) return { ok: false, msg: "找不到物品" };
+    if (SAVE.owned.indexOf(id) >= 0) return equipItem(id);
+    if (SAVE.coins < it.price) { toast("星塵幣不足，還差 " + (it.price - SAVE.coins)); return { ok: false, msg: "insufficient" }; }
+    SAVE.coins -= it.price;
+    SAVE.owned.push(id);
+    SAVE.equipped[it.cat] = id;
+    toast("已購買並裝備：" + it.name);
+    checkAchievements(null);
+    autosave(); refreshAll();
+    return { ok: true };
+  }
+  function equipItem(id) {
+    var it = itemById(id);
+    if (!it || SAVE.owned.indexOf(id) < 0) return { ok: false };
+    SAVE.equipped[it.cat] = (SAVE.equipped[it.cat] === id && it.cat !== "companion") ? null : id;
+    autosave(); refreshAll();
+    return { ok: true, equipped: SAVE.equipped[it.cat] };
+  }
+  function buyPerm(id) {
+    var def = permById(id);
+    if (!def) return { ok: false };
+    var lv = SAVE.perm[id];
+    if (lv >= def.prices.length) { toast(def.name + " 已滿級"); return { ok: false, msg: "max" }; }
+    var price = def.prices[lv];
+    if (SAVE.coins < price) { toast("星塵幣不足，還差 " + (price - SAVE.coins)); return { ok: false, msg: "insufficient" }; }
+    SAVE.coins -= price;
+    SAVE.perm[id]++;
+    toast(def.name + " 升到 Lv." + SAVE.perm[id]);
+    checkAchievements(null);
+    autosave(); refreshAll();
+    return { ok: true, level: SAVE.perm[id] };
+  }
+  function restoreDefault() {
+    SAVE.equipped = { badge: null, robe: null, weapon: null, aura: null, frame: null, companion: "comp_mei" };
+    autosave(); refreshAll();
+    toast("已全部恢復預設（已擁有物品保留）");
+  }
+  /* 永久強化套用：每局開始時套到玩家身上 */
+  function applyPermanent() {
+    run = { settled: false, levelUps: 0 };
+    var p = G.player;
+    p.atkMul *= 1 + 0.05 * SAVE.perm.patk;
+    p.maxHp += 10 * SAVE.perm.php;
+    p.hp = p.maxHp;
+    p.speed *= 1 + 0.03 * SAVE.perm.pspd;
+    p.pickup *= 1 + 0.15 * SAVE.perm.pmag;
+  }
+  function xpMul() { return 1 + 0.05 * SAVE.perm.pxp; }
+  function onLevelUp() {
+    run.levelUps++;
+    dailyAdd("levelups", 1);
+  }
+  /* 結算：只結算一次，更新戰績/每日/成就並顯示明細 */
+  function settleRun(win) {
+    if (run.settled) return null;
+    run.settled = true;
+    if (aiTestActive()) {
+      devLog("AI test settlement suppressed win=" + win + " kills=" + G.kills);
+      return null;
+    }
+    var st = settlement(G.kills, G.time, win, G.mapId);
+    SAVE.coins += st.total;
+    if (win) {
+      if (SAVE.clearedMaps.indexOf(G.mapId) < 0) SAVE.clearedMaps.push(G.mapId);
+      SAVE.unlockedMap = Math.max(SAVE.unlockedMap, Math.min(6, G.mapId + 1));
+      if (G.mapId >= 2) unlockAch("map" + G.mapId);
+    }
+    SAVE.stats.runs++;
+    if (win) SAVE.stats.wins++;
+    SAVE.stats.bestTime = Math.max(SAVE.stats.bestTime, Math.floor(G.time));
+    SAVE.stats.totalKills += G.kills;
+    dailyAdd("run", 1);
+    dailyAdd("kills", G.kills);
+    if (G.time >= 180) dailyAdd("survive", 1);
+    if (win) dailyAdd("win", 1);
+    checkAchievements({ time: G.time, level: G.player.level });
+    autosave(); refreshWallet();
+    var box = document.getElementById("settleBox");
+    if (box) {
+      box.innerHTML = "⭐ 結算星塵幣<br>擊破獎勵 +" + st.killCoins +
+        "<br>存活獎勵 +" + st.timeBonus +
+        (st.winBonus ? "<br>通關獎勵 +" + st.winBonus : "") +
+        (st.mapBonus ? "<br>地圖獎勵 +" + st.mapBonus : "") +
+        "<br>合計 +" + st.total + "（餘額 " + SAVE.coins + "）";
+    }
+    devLog("settle win=" + win + " kills=" + G.kills + " time=" + Math.floor(G.time) + " coins+" + st.total);
+    return st;
+  }
+  /* v4 放棄本局：不結算星塵幣，每日擊破照記，防重複結算 */
+  function abandonRun() {
+    if (run.settled) return false;
+    run.settled = true;
+    if (aiTestActive()) return true;
+    if (typeof G !== "undefined" && G.kills > 0) dailyAdd("kills", G.kills);
+    autosave(); refreshWallet();
+    devLog("run abandoned, no settlement");
+    return true;
+  }
+  /* 外觀查詢：法袍/武器/光暈顏色 */
+  function robeColor() { var it = itemById(SAVE.equipped.robe); return it ? it.c1 : "#5e35b1"; }
+  function robeColor2() { var it = itemById(SAVE.equipped.robe); return it ? it.c2 : "#7e57c2"; }
+  function hatColor() { var it = itemById(SAVE.equipped.robe); return it ? it.hat : "#4527a0"; }
+  function rainbowRGB(t) {
+    var h = (t * 90) % 360, c = 0.75, x = c * (1 - Math.abs((h / 60) % 2 - 1));
+    var r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; } else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+    return Math.round((r + 0.25) * 255) + "," + Math.round((g + 0.25) * 255) + "," + Math.round((b + 0.25) * 255);
+  }
+  function weaponRGB(t) {
+    var it = itemById(SAVE.equipped.weapon);
+    if (!it) return "234,128,252";
+    return it.rgb === "rainbow" ? rainbowRGB(t || 0) : it.rgb;
+  }
+  function weaponColor(t) {
+    var it = itemById(SAVE.equipped.weapon);
+    if (!it) return "#80deea";
+    return it.col === "rainbow" ? "rgb(" + rainbowRGB(t || 0) + ")" : it.col;
+  }
+  /* v4 新武器特效色：有裝商城武器特效就用它，沒有用武器本色 */
+  function tintRGB(t, defRGB) {
+    return SAVE.equipped.weapon ? weaponRGB(t) : defRGB;
+  }
+  /* 光暈繪製：玩家腳下光圈 */
+  function drawAura(x, y, t) {
+    var it = itemById(SAVE.equipped.aura);
+    if (!it || typeof ctx === "undefined") return;
+    var pulse = 1 + Math.sin(t * 4) * 0.12;
+    var grad = ctx.createRadialGradient(x, y + 8, 2, x, y + 8, 42 * pulse);
+    grad.addColorStop(0, "rgba(" + it.rgb + ",0.45)");
+    grad.addColorStop(1, "rgba(" + it.rgb + ",0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.ellipse(x, y + 8, 42 * pulse, 16 * pulse, 0, 0, 7); ctx.fill();
+  }
+  /* v3 夥伴固定左下角：名牌與輪播台詞，不擋操作、無戰鬥效果 */
+  var COMPANION_POS = { x: 58, bottom: 58 };
+  function drawCompanion(px, py, t) {
+    var it = itemById(SAVE.equipped.companion);
+    if (!it || typeof ctx === "undefined") return;
+    var x = COMPANION_POS.x, y = H - COMPANION_POS.bottom + Math.sin(t * 3) * 3;
+    ctx.save();
+    ctx.font = "26px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(it.icon, x, y);
+    ctx.font = "900 11px system-ui, 'PingFang TC', sans-serif";
+    ctx.fillStyle = "rgba(0,0,0,0.55)";
+    var nameW = ctx.measureText(it.name).width + 12;
+    ctx.beginPath(); ctx.roundRect(x - nameW / 2, y + 4, nameW, 16, 8); ctx.fill();
+    ctx.fillStyle = "#ffe082";
+    ctx.fillText(it.name, x, y + 16);
+    var line = it.lines[Math.floor(t / 8) % it.lines.length];
+    ctx.font = "700 12px system-ui, 'PingFang TC', sans-serif";
+    var lw = ctx.measureText(line).width + 16;
+    var bx = Math.max(lw / 2 + 6, x);
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.beginPath(); ctx.roundRect(bx - lw / 2, y - 52, lw, 20, 10); ctx.fill();
+    ctx.fillStyle = "#263238";
+    ctx.fillText(line, bx, y - 38);
+    ctx.restore();
+  }
+  /* ---------- UI ---------- */
+  function el(id) { return document.getElementById(id); }
+  var toastTimer = null;
+  function toast(msg) {
+    var t = el("svToast");
+    if (!t) return;
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.style.display = "none"; }, 2600);
+  }
+  function refreshWallet() {
+    ["walletAmt", "shopWallet"].forEach(function (id) {
+      var e = el(id); if (e) e.textContent = SAVE.coins.toLocaleString();
+    });
+  }
+  function refreshBadgeFrame() {
+    var it = itemById(SAVE.equipped.badge);
+    var mb = el("menuBadge");
+    if (mb) mb.textContent = it ? it.icon + " " + it.name : "";
+    if (mb) mb.style.display = it ? "inline-block" : "none";
+    var hb = el("hudBadge");
+    if (hb) { hb.textContent = it ? it.icon : ""; hb.style.display = it ? "block" : "none"; }
+    var wrap = el("wrap");
+    if (wrap) {
+      wrap.classList.remove("frame-forest", "frame-moon", "frame-star");
+      var fr = itemById(SAVE.equipped.frame);
+      if (fr) wrap.classList.add(fr.cls);
+    }
+  }
+  function renderShop() {
+    refreshWallet();
+    var html = '<div class="shopCat perm">🔥 永久強化（永久生效）</div>';
+    PERM.forEach(function (d) {
+      var lv = SAVE.perm[d.id], max = d.prices.length;
+      var price = lv < max ? d.prices[lv] : null;
+      html += '<div class="shopItem"><div class="ic">' + d.icon + '</div><div class="inf">' +
+        '<div class="nm">' + d.name + " Lv." + lv + "/" + max + '</div><div class="ds">' + d.desc + "</div></div>" +
+        (price === null ? '<span class="pr">已滿級</span>'
+          : '<span class="pr">⭐ ' + price.toLocaleString() + '</span><button data-perm="' + d.id + '">升級</button>') +
+        "</div>";
+    });
+    CATS.forEach(function (cat) {
+      html += '<div class="shopCat">' + cat.name + "</div>";
+      ITEMS.filter(function (it) { return it.cat === cat.id; }).forEach(function (it) {
+        var owned = SAVE.owned.indexOf(it.id) >= 0;
+        var equipped = SAVE.equipped[it.cat] === it.id;
+        var btn;
+        if (!owned) btn = '<span class="pr">⭐ ' + it.price.toLocaleString() + '</span><button data-buy="' + it.id + '">購買</button>';
+        else if (equipped) btn = '<button class="eq" data-buy="' + it.id + '">使用中' + (it.cat === "companion" ? "" : "（點卸下）") + "</button>";
+        else btn = '<button data-buy="' + it.id + '">裝備</button>';
+        html += '<div class="shopItem"><div class="ic">' + it.icon + '</div><div class="inf">' +
+          '<div class="nm">' + it.name + '</div><div class="ds">' + it.desc + "</div></div>" + btn + "</div>";
+      });
+    });
+    el("shopList").innerHTML = html;
+    Array.prototype.forEach.call(el("shopList").querySelectorAll("[data-buy]"), function (b) {
+      b.addEventListener("click", function () { buyItem(b.getAttribute("data-buy")); renderShop(); });
+    });
+    Array.prototype.forEach.call(el("shopList").querySelectorAll("[data-perm]"), function (b) {
+      b.addEventListener("click", function () { buyPerm(b.getAttribute("data-perm")); renderShop(); });
+    });
+  }
+  function renderDaily() {
+    dailyResetIfNeeded();
+    el("dailyList").innerHTML = DAILY.map(function (t) {
+      var prog = Math.min(t.target, SAVE.daily.prog[t.id] || 0);
+      var done = !!SAVE.daily.claimed[t.id];
+      return '<div class="taskRow"><span>' + t.name + "</span><span class=\"" + (done ? "done" : "") + "\">" +
+        prog + "/" + t.target + "　⭐ " + t.reward + (done ? " 已領取" : "") + "</span></div>";
+    }).join("");
+  }
+  function renderAch() {
+    el("achList").innerHTML = ACH.map(function (a) {
+      var got = !!SAVE.ach[a.id];
+      return '<div class="achRow' + (got ? "" : " locked") + '"><div style="font-size:24px">' + a.icon + "</div>" +
+        '<div style="flex:1"><b>' + a.name + '</b><div style="font-size:12px;color:#a8d8b8">' + a.desc + "</div></div>" +
+        "<b>⭐ " + a.reward + (got ? " ✓" : "") + "</b></div>";
+    }).join("");
+  }
+  function renderSave() {
+    el("saveSummary").innerHTML = "⭐ 星塵幣 " + SAVE.coins.toLocaleString() +
+      "<br>局數 " + SAVE.stats.runs + "／通關 " + SAVE.stats.wins +
+      "／最佳存活 " + Math.floor(SAVE.stats.bestTime / 60) + ":" + ("0" + (SAVE.stats.bestTime % 60)).slice(-2) +
+      "<br>累計擊破 " + SAVE.stats.totalKills + "／擁有物品 " + SAVE.owned.length + " 件" +
+      "<br>地圖進度：已解鎖第 " + SAVE.unlockedMap + " 張／已通關 " + SAVE.clearedMaps.length + " 張";
+    el("saveCodeOut").value = encodeCode();
+  }
+  function openPanel(id) {
+    ["shopPanel", "dailyPanel", "achPanel", "savePanel"].forEach(function (p) {
+      el(p).classList.toggle("on", p === id);
+    });
+    if (id === "shopPanel") renderShop();
+    if (id === "dailyPanel") renderDaily();
+    if (id === "achPanel") renderAch();
+    if (id === "savePanel") renderSave();
+  }
+  function closePanels() {
+    ["shopPanel", "dailyPanel", "achPanel", "savePanel"].forEach(function (p) { el(p).classList.remove("on"); });
+  }
+  /* v3 地圖選擇：鎖定點了給訊息，選了存檔 */
+  function renderMaps() {
+    var host = el("mapSelect");
+    if (!host || typeof MAPS === "undefined") return;
+    host.innerHTML = "";
+    for (var i = 1; i <= 6; i++) {
+      (function (id) {
+        var m = MAPS[id], locked = id > SAVE.unlockedMap;
+        var cleared = SAVE.clearedMaps.indexOf(id) >= 0;
+        var b = document.createElement("button");
+        b.className = "mapBtn" + (SAVE.selectedMap === id ? " sel" : "") + (locked ? " locked" : "");
+        b.innerHTML = m.icon + " " + m.name + (cleared ? " ✓" : locked ? " 🔒" : "") +
+          "<small>" + (locked ? "通關上一張解鎖" : "通關獎勵 +" + (300 + m.bonus)) + "</small>";
+        b.addEventListener("click", function () { selectMap(id); });
+        host.appendChild(b);
+      })(i);
+    }
+  }
+  function selectMap(id) {
+    if (id > SAVE.unlockedMap) { toast("🔒 先通關上一張地圖才能解鎖"); return false; }
+    SAVE.selectedMap = id;
+    autosave(); renderMaps();
+    toast(MAPS[id].icon + " 已選擇：" + MAPS[id].name);
+    return true;
+  }
+  function getSelectedMap() { return SAVE.selectedMap || 1; }
+  function refreshAll() { refreshWallet(); refreshBadgeFrame(); renderMaps(); }
+  function setMuted(m) { SAVE.muted = !!m; autosave(); }
+  /* 存檔匯出：同資料夾記憶，檔名帶日期時間 */
+  function saveFileName() {
+    var d = new Date();
+    function p(n) { return String(n).padStart(2, "0"); }
+    return "luciffar-survivor-save-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) +
+      "-" + p(d.getHours()) + p(d.getMinutes()) + ".json";
+  }
+  function downloadFallback(text, filename) {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function exportFile() {
+    var text = JSON.stringify(exportData(), null, 2);
+    var filename = saveFileName();
+    if (window.showSaveFilePicker) {
+      window.showSaveFilePicker({
+        id: "luciffar-survivor-save", suggestedName: filename,
+        types: [{ description: "存檔", accept: { "application/json": [".json"] } }]
+      }).then(function (handle) {
+        return handle.createWritable().then(function (w) {
+          return w.write(text).then(function () { return w.close(); });
+        });
+      }).then(function () { toast("存檔已匯出：" + filename); })
+        .catch(function (e) { if (e && e.name !== "AbortError") downloadFallback(text, filename); });
+    } else {
+      downloadFallback(text, filename);
+      toast("存檔已匯出：" + filename);
+    }
+  }
+  function importData(d, source) {
+    if (!d || !validSave(d)) { toast("存檔無效或被改過，讀不了"); return false; }
+    var msg = "匯入" + source + "？\n星塵幣 " + d.coins + "／局數 " + d.stats.runs +
+      "／通關 " + d.stats.wins + "／擁有物品 " + d.owned.length + " 件\n目前進度會被覆蓋。";
+    if (!window.confirm(msg)) { toast("已取消匯入"); return false; }
+    applySave(d);
+    autosave();
+    renderSave();
+    toast("匯入成功！");
+    return true;
+  }
+  function importFile() {
+    if (window.showOpenFilePicker) {
+      window.showOpenFilePicker({
+        id: "luciffar-survivor-save",
+        types: [{ description: "存檔", accept: { "application/json": [".json"] } }]
+      }).then(function (handles) { return handles[0].getFile(); })
+        .then(function (f) { return f.text(); })
+        .then(function (text) {
+          try { importData(JSON.parse(text), "檔案"); }
+          catch (e) { toast("存檔檔讀不了"); }
+        }).catch(function (e) { if (e && e.name !== "AbortError") el("saveFileIn").click(); });
+    } else el("saveFileIn").click();
+  }
+  /* ---------- DEV ---------- */
+  var devOn = false, devVerified = false, devFrames = 0, devLast = Date.now(); /* v10 驗證一次：記憶體旗標，重新整理才再驗證 */
+  function devLog(msg) {
+    var box = el("devLog");
+    if (!box) return;
+    var d = new Date();
+    function p(n) { return ("0" + n).slice(-2); }
+    box.textContent += "[" + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()) + "] " + msg + "\n";
+    box.scrollTop = box.scrollHeight;
+  }
+  /* v3 DEV 驗證與捕魚機 v94 同一份（鹽與雜湊逐字相同） */
+  function devB64ToBytes(b64){
+    var bin=atob(b64),out=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+    return out;
+  }
+  function devBytesToB64(bytes){
+    var bin="";
+    bytes.forEach(function(b){bin+=String.fromCharCode(b);});
+    return btoa(bin);
+  }
+  function devVerify(pw){
+    if(!window.crypto||!crypto.subtle)return Promise.resolve(false);
+    var enc=new TextEncoder();
+    return crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]).then(function(km){
+      return crypto.subtle.deriveBits(
+        {name:"PBKDF2",hash:"SHA-256",salt:devB64ToBytes(DEV_SALT),iterations:100000},
+        km,256);
+    }).then(function(bits){
+      return devBytesToB64(new Uint8Array(bits))===DEV_HASH;
+    }).catch(function(){return false;});
+  }
+  function initUI() {
+    if (!el("btnShop")) return;
+    dailyResetIfNeeded();
+    loadAutosave();
+    if (SAVE.muted && typeof AudioSys !== "undefined") {
+      AudioSys.muted = true;
+      el("btnMute").textContent = "🔇";
+    }
+    refreshAll();
+    el("btnShop").addEventListener("click", function () { openPanel("shopPanel"); });
+    el("btnShop2").addEventListener("click", function () { openPanel("shopPanel"); });
+    el("btnDaily").addEventListener("click", function () { openPanel("dailyPanel"); });
+    el("btnAch").addEventListener("click", function () { openPanel("achPanel"); });
+    el("btnSave").addEventListener("click", function () { openPanel("savePanel"); });
+    el("btnShopClose").addEventListener("click", closePanels);
+    el("btnRestore").addEventListener("click", function () { restoreDefault(); renderShop(); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function (b) {
+      b.addEventListener("click", closePanels);
+    });
+    el("btnMenu2").addEventListener("click", function () {
+      el("result").classList.remove("on");
+      el("hud").classList.remove("on");
+      G.state = "menu";
+      el("menu").classList.add("on");
+      refreshAll();
+    });
+    el("btnCopyCode").addEventListener("click", function () {
+      var code = encodeCode();
+      el("saveCodeOut").value = code;
+      if (navigator.clipboard) navigator.clipboard.writeText(code).then(function () { toast("存檔碼已複製"); });
+      else { el("saveCodeOut").select(); toast("請手動複製存檔碼"); }
+    });
+    el("btnExport").addEventListener("click", exportFile);
+    el("btnImportCode").addEventListener("click", function () {
+      var d = decodeCode(el("saveCodeIn").value);
+      if (!d) { toast("存檔碼無效或被改過"); return; }
+      importData(d, "存檔碼");
+    });
+    el("btnImportFile").addEventListener("click", importFile);
+    el("saveFileIn").addEventListener("change", function () {
+      var f = el("saveFileIn").files[0];
+      if (!f) return;
+      f.text().then(function (text) {
+        try { importData(JSON.parse(text), "檔案"); }
+        catch (e) { toast("存檔檔讀不了"); }
+      });
+      el("saveFileIn").value = "";
+    });
+    window.addEventListener("beforeunload", autosave);
+    window.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closePanels();
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "e") {
+        e.preventDefault();
+        if (devOn) { el("devPanel").style.display = "none"; devOn = false; }
+        else if (devVerified) {
+          el("devPanel").style.display = "flex"; devOn = true; renderDevSkills();
+          devLog("DEV opened (verified this session). coins=" + SAVE.coins + " owned=" + SAVE.owned.length);
+        } else {
+          el("devGate").style.display = "block";
+          el("devPw").focus(); /* v10 自動聚焦，直接打字按 Enter */
+        }
+      }
+    });
+    el("devPwCancel").addEventListener("click", function () { el("devGate").style.display = "none"; });
+    function devPwSubmit() {
+      devVerify(el("devPw").value).then(function (ok) {
+        if (ok) {
+          devVerified = true; /* v10 本次開頁面期間不再驗證 */
+          el("devGate").style.display = "none";
+          el("devPanel").style.display = "flex";
+          devOn = true;
+          renderDevSkills();
+          devLog("DEV opened. coins=" + SAVE.coins + " owned=" + SAVE.owned.length);
+        } else toast("密碼錯誤");
+        el("devPw").value = "";
+      });
+    }
+    el("devPwBtn").addEventListener("click", devPwSubmit);
+    el("devPw").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); devPwSubmit(); } /* v10 Enter 確認 */
+    });
+    el("devClose").addEventListener("click", function () { el("devPanel").style.display = "none"; devOn = false; });
+    el("devClear").addEventListener("click", function () { el("devLog").textContent = ""; });
+    el("devCopy").addEventListener("click", function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(el("devLog").textContent);
+      toast("DEV 紀錄已複製");
+    });
+    /* v12 DEV 出怪滑桿：即時生效、只存記憶體；複製設定貼回給助理當正式值 */
+    function devSpawnText() {
+      return "出怪速度 x" + DEV_SPAWN.speed.toFixed(1) + "／場上上限 " + (DEV_SPAWN.cap > 0 ? DEV_SPAWN.cap : "自動");
+    }
+    el("devSpawnSpeed").addEventListener("input", function () {
+      DEV_SPAWN.speed = parseFloat(this.value) || 1;
+      el("devSpawnSpeedVal").textContent = "x" + DEV_SPAWN.speed.toFixed(1);
+    });
+    el("devSpawnSpeed").addEventListener("change", function () {
+      devLog("spawn speed x" + DEV_SPAWN.speed.toFixed(1) + " (regular spawn interval only; wave/elite/boss minions unchanged)");
+    });
+    el("devSpawnCap").addEventListener("input", function () {
+      var v = parseInt(this.value, 10) || 0;
+      if (v > 0 && v < 10) { v = 10; this.value = 10; }
+      DEV_SPAWN.cap = v;
+      el("devSpawnCapVal").textContent = v > 0 ? String(v) : "自動";
+    });
+    el("devSpawnCap").addEventListener("change", function () {
+      devLog("spawn cap " + (DEV_SPAWN.cap > 0 ? DEV_SPAWN.cap : "auto"));
+    });
+    el("devCopySettings").addEventListener("click", function () {
+      var txt = devSpawnText();
+      devLog("settings: " + txt);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { toast("設定已複製：" + txt); },
+          function () { toast("複製失敗，看 DEV 紀錄手動複製"); });
+      } else toast("複製失敗，看 DEV 紀錄手動複製");
+    });
+    el("devCoins").addEventListener("click", function () {
+      SAVE.coins += 1000000;
+      autosave(); refreshAll();
+      devLog("+1,000,000 coins -> " + SAVE.coins);
+      toast("+1,000,000 星塵幣");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-devmap]"), function (b) {
+      b.addEventListener("click", function () { devJumpMap(parseInt(b.getAttribute("data-devmap"), 10)); });
+    });
+    el("devUnlockMaps").addEventListener("click", devUnlockMaps);
+    el("devAI").addEventListener("click", function () {
+      if (AI_TEST.active) { toast("AI 全自動測試中，先停止測試"); return; }
+      var on = (typeof aiSetOn === "function") ? aiSetOn(!(typeof AIPilot !== "undefined" && AIPilot.on)) : false;
+      devLog("AI autopilot " + (on ? "ON" : "OFF") + " (manual input overrides while on; toggle off returns full control)");
+      toast(on ? "🤖 AI 自動操控：開" : "🤖 AI 自動操控：關");
+    });
+    el("devAIHuman").addEventListener("click", function () {
+      if (AI_TEST.active) { toast("AI 全自動測試中，先停止測試"); return; }
+      var hon = (typeof aiHumanSet === "function") ? aiHumanSet(!(typeof AIPilot !== "undefined" && AIPilot.human)) : false;
+      devLog("AI human mode " + (hon ? "ON" : "OFF"));
+      toast(hon ? "🤖 AI 人性模式：開" : "🤖 AI 人性模式：關");
+    });
+    el("devBgRun").addEventListener("click", function () {
+      var bon = (typeof bgRunSet === "function") ? bgRunSet(!(typeof BG_RUN !== "undefined" && BG_RUN.on)) : false;
+      devLog("background run " + (bon ? "ON" : "OFF"));
+      toast(bon ? "🌙 背景運行：開（切分頁時 AI 繼續跑）" : "🌙 背景運行：關");
+    });
+    el("devTestSpeed").addEventListener("change", function () {
+      AI_TEST.speed = parseInt(this.value, 10) || 8;
+      devLog("AI test speed x" + AI_TEST.speed);
+    });
+    el("devTestStart").addEventListener("click", function () {
+      var ids = [];
+      Array.prototype.forEach.call(document.querySelectorAll(".devTestMap"), function (c) {
+        if (c.checked) ids.push(parseInt(c.value, 10));
+      });
+      var speed = parseInt(el("devTestSpeed").value, 10) || 8;
+      var repeat = parseInt(el("devTestRepeat").value, 10) || 1;
+      if (aiTestStart(ids, speed, repeat)) devLog("AI test queue maps=" + ids.join(",") + " repeat x" + repeat + " speed x" + speed);
+    });
+    el("devTestStop").addEventListener("click", function () {
+      if (aiTestRequestStop()) devLog("AI test force-stopped by user");
+    });
+    el("devTestCopy").addEventListener("click", function () {
+      var txt = el("devTestReport").value || AI_TEST.report || "";
+      if (!txt) { toast("還沒有測試報告"); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { toast("測試報告已複製"); },
+          function () { el("devTestReport").select(); toast("複製失敗，請手動複製報告"); });
+      } else { el("devTestReport").select(); toast("請手動複製報告"); }
+    });
+    el("devUnlock").addEventListener("click", function () {
+      ITEMS.forEach(function (it) { if (SAVE.owned.indexOf(it.id) < 0) SAVE.owned.push(it.id); });
+      autosave(); refreshAll();
+      devLog("shop unlocked all");
+      toast("商城已全解鎖");
+    });
+    /* DEV 面板拖動 */
+    var drag = null;
+    el("devHead").addEventListener("pointerdown", function (e) {
+      if (e.target.tagName === "BUTTON") return;
+      var r = el("devPanel").getBoundingClientRect();
+      drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var panel = el("devPanel");
+      panel.style.left = Math.max(0, e.clientX - drag.dx) + "px";
+      panel.style.top = Math.max(0, e.clientY - drag.dy) + "px";
+      panel.style.bottom = "auto";
+    });
+    window.addEventListener("pointerup", function () { drag = null; });
+    /* FPS 顯示 */
+    (function fpsLoop() {
+      requestAnimationFrame(fpsLoop);
+      devFrames++;
+      var now = Date.now();
+      if (now - devLast >= 500) {
+        var fps = Math.round(devFrames * 1000 / (now - devLast));
+        var fe = el("devFps");
+        if (fe) fe.textContent = "FPS " + fps;
+        devFrames = 0; devLast = now;
+      }
+    })();
+  }
+  /* v4 DEV 選關：不管解鎖直接開該圖，中途跳關放棄本局不結算 */
+  function devJumpMap(id) {
+    if (aiTestActive()) { toast("AI 全自動測試中，先停止測試"); return false; }
+    if (!MAPS[id]) return false;
+    if (typeof G !== "undefined" && (G.state === "playing" || G.state === "paused" ||
+        G.state === "levelup" || G.state === "confirm")) abandonRun();
+    SAVE.selectedMap = id;
+    autosave(); renderMaps(); closePanels();
+    devLog("DEV jump map " + id + " " + MAPS[id].name);
+    toast("DEV：" + MAPS[id].icon + " " + MAPS[id].name);
+    if (typeof startGame === "function") startGame();
+    return true;
+  }
+  /* v6 DEV 選技能：武器（v22起六種）＋四被動各一鈕，點一次升一級，局內即時生效 */
+  var DEV_SKILLS = [
+    { id: "missile", name: "🔮飛彈", kind: "weapon" }, { id: "orb", name: "✨環射星彈", kind: "weapon" },
+    { id: "lightning", name: "⚡閃電", kind: "weapon" },
+    { id: "poison", name: "🧪毒液", kind: "weapon" }, { id: "meteor", name: "🌠箭雨", kind: "weapon" },
+    { id: "boomerang", name: "🪃星刃", kind: "weapon" },
+    { id: "atk", name: "✨魔力", kind: "passive" }, { id: "speed", name: "🍃疾風", kind: "passive" },
+    { id: "hp", name: "❤️生命", kind: "passive" }, { id: "pickup", name: "🧲磁力", kind: "passive" }
+  ];
+  function devSkillLevel(sk) {
+    if (typeof G === "undefined" || !G) return 0;
+    return sk.kind === "weapon" ? (G.weapons[sk.id] || 0) : (G.passives[sk.id] || 0);
+  }
+  function renderDevSkills() {
+    var box = el("devSkills");
+    if (!box) return;
+    box.innerHTML = "<span>選技能（點一次升一級）：</span>";
+    DEV_SKILLS.forEach(function (sk) {
+      var lv = devSkillLevel(sk);
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("data-devskill", sk.id);
+      b.textContent = sk.name + " " + (lv > 0 ? "Lv." + lv : "未取得");
+      b.addEventListener("click", function () { devSkill(sk.id); });
+      box.appendChild(b);
+    });
+  }
+  function devSkill(id) {
+    var sk = null;
+    DEV_SKILLS.forEach(function (s) { if (s.id === id) sk = s; });
+    if (!sk) return false;
+    if (typeof G === "undefined" || !G || (G.state !== "playing" && G.state !== "paused" &&
+        G.state !== "levelup" && G.state !== "confirm")) {
+      toast("開局後可用"); devLog("DEV skill " + id + " blocked: no run");
+      return false;
+    }
+    var lv = devSkillLevel(sk);
+    if (lv >= 5) { toast(sk.name + " 已滿級 Lv.5"); devLog("DEV skill " + id + " already Lv.5"); return false; }
+    var p = G.player;
+    if (sk.kind === "weapon") G.weapons[sk.id] = lv + 1;
+    else {
+      G.passives[sk.id] = lv + 1;
+      if (sk.id === "atk") p.atkMul *= 1.15;
+      if (sk.id === "speed") p.speed *= 1.10;
+      if (sk.id === "hp") { p.maxHp += 20; p.hp = Math.min(p.maxHp, p.hp + 20); }
+      if (sk.id === "pickup") p.pickup *= 1.45;
+    }
+    if (typeof updateWeaponChips === "function") updateWeaponChips();
+    renderDevSkills();
+    devLog("DEV skill " + id + " -> Lv." + (lv + 1));
+    toast(sk.name + " Lv." + (lv + 1));
+    return true;
+  }
+  function devUnlockMaps() {
+    SAVE.unlockedMap = 6;
+    autosave(); renderMaps();
+    devLog("DEV all maps unlocked");
+    toast("全地圖已解鎖");
+    return SAVE.unlockedMap;
+  }
+  if (typeof document !== "undefined" && document.getElementById && document.getElementById("btnShop")) initUI();
+
+  return {
+    applyPermanent: applyPermanent, xpMul: xpMul, onLevelUp: onLevelUp,
+    settleRun: settleRun, abandonRun: abandonRun, toast: toast, refreshAll: refreshAll,
+    robeColor: robeColor, robeColor2: robeColor2, hatColor: hatColor, devLog: devLog,
+    weaponRGB: weaponRGB, weaponColor: weaponColor, tintRGB: tintRGB, drawAura: drawAura,
+    drawCompanion: drawCompanion, setMuted: setMuted, getSelectedMap: getSelectedMap,
+    _test: {
+      settlement: settlement, shopTotal: shopTotal, buyItem: buyItem, buyPerm: buyPerm,
+      equipItem: equipItem, restoreDefault: restoreDefault, dailyAdd: dailyAdd,
+      unlockAch: unlockAch, checkAchievements: checkAchievements, encodeCode: encodeCode,
+      decodeCode: decodeCode, exportData: exportData, validSave: validSave,
+      applySave: applySave, autosave: autosave, loadAutosave: loadAutosave,
+      saveFileName: saveFileName, ACH: ACH, DAILY: DAILY, ITEMS: ITEMS, PERM: PERM,
+      selectMap: selectMap, renderMaps: renderMaps, COMPANION_POS: COMPANION_POS,
+      devJumpMap: devJumpMap, devUnlockMaps: devUnlockMaps, abandonRun: abandonRun, tintRGB: tintRGB, devSkill: devSkill, renderDevSkills: renderDevSkills,
+      getSave: function () { return SAVE; }, aiTestActive: aiTestActive,
+      resetSave: function () { SAVE = defaultSave(); run = { settled: false, levelUps: 0 }; }
+    }
+  };
+})();
+
+</script>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b78ad6f5d2964ea395559364d6f6c742"}'></script>
-<!-- End Cloudflare Web Analytics -->
 </body>
 </html>
