@@ -1,0 +1,1 @@
+Put boss_forest_1.png, boss_forest_2.png, boss_forest_3.png, boss_forest_4.png in this img folder.
